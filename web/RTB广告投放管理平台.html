@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTB 广告投放管理平台</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --line:#e6e8ee; --line-2:#eff1f5;
+  --ink:#141922; --ink-2:#4a5461; --ink-3:#868f9d;
+  --accent:#3e63dd; --accent-2:#2f4fc0; --accent-soft:#eff2fd;
+  --green:#11794f; --green-bg:#e9f6ef;
+  --amber:#a96400; --amber-bg:#fdf3e2;
+  --red:#c23a3a; --red-bg:#fdeded;
+  --gray-bg:#f2f4f7;
+  --shadow:0 1px 2px rgba(18,24,38,.05);
+  --shadow-lg:0 16px 40px rgba(15,22,35,.16);
+  --mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:400 14px/1.55 "Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#d9dde6;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#c5cbd6;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:12.5px;letter-spacing:-.2px}
+.mut{color:var(--ink-3)}
+.small{font-size:12px}
+.hide{display:none!important}
+
+/* ===== 按钮 ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 13px;
+  border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink-2);
+  font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:.15s;
+}
+.btn:hover{border-color:#d2d7e1;background:#fbfbfd;color:var(--ink)}
+.btn:active{transform:translateY(.5px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-2);border-color:var(--accent-2);box-shadow:0 2px 8px rgba(62,99,221,.25)}
+.btn.danger{color:var(--red);border-color:#f0cfcf;background:#fff}
+.btn.danger:hover{background:var(--red-bg);border-color:#e7b4b4}
+.btn.danger.solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn.danger.solid:hover{background:#a92f2f}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--ink-2)}
+.btn.ghost:hover{background:#f2f4f8}
+.btn.sm{height:28px;padding:0 9px;font-size:12.5px;border-radius:6px}
+.btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none;box-shadow:none}
+.btn .spin{width:12px;height:12px;border:1.6px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.linkbtn{background:none;border:0;padding:0;font-size:12.5px;color:var(--accent);cursor:pointer;line-height:1.4}
+.linkbtn:hover{text-decoration:underline}
+.linkbtn.muted{color:var(--ink-2)}
+.linkbtn.danger{color:var(--red)}
+.linkbtn[disabled]{color:#bcc2cd;cursor:not-allowed;text-decoration:none}
+.acts{display:flex;align-items:center;gap:12px}
+
+/* ===== 表单 ===== */
+.field{display:flex;flex-direction:column;gap:6px}
+.lbl{font-size:12.5px;color:var(--ink-2);font-weight:500;display:flex;align-items:center;gap:4px}
+.lbl .req{color:var(--red);font-size:12px}
+.inp,select.inp,textarea.inp{
+  height:36px;border:1px solid var(--line);border-radius:7px;padding:0 11px;width:100%;
+  font-size:13.5px;color:var(--ink);background:#fff;outline:none;transition:.15s;
+}
+select.inp{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23868f9d' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+.inp::placeholder{color:#b0b7c3}
+.inp:focus,select.inp:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(62,99,221,.10)}
+.inp[disabled]{background:#f7f8fa;color:var(--ink-3);cursor:not-allowed}
+.inp.invalid{border-color:#e5a5a5;background:#fffbfb}
+.hint{font-size:11.5px;color:var(--ink-3);line-height:1.5}
+.err-msg{font-size:12px;color:var(--red)}
+.input-unit{position:relative}
+.input-unit .unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-3);pointer-events:none}
+.input-unit .inp{padding-right:36px}
+.radio-row{display:flex;align-items:center;gap:18px;height:36px}
+.radio{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:13.5px;color:var(--ink-2)}
+.radio .dot{width:15px;height:15px;border-radius:50%;border:1.5px solid #cbd1dc;display:inline-block;position:relative;transition:.15s}
+.radio.on .dot{border-color:var(--accent)}
+.radio.on .dot:after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+.radio.on{color:var(--ink)}
+
+.seg{display:inline-flex;background:#f1f3f7;border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;font-size:12.5px;color:var(--ink-2);padding:6px 12px;border-radius:6px;cursor:pointer;transition:.15s;white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+
+.switch{width:36px;height:20px;border-radius:99px;background:#cfd6e2;position:relative;cursor:pointer;transition:.2s;flex:none}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:.2s}
+.switch.on{background:var(--accent)}
+.switch.on:after{left:18px}
+.switch-row{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);cursor:pointer;user-select:none}
+
+/* ===== 标签 / 状态 ===== */
+.pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:5px;font-size:11.5px;font-weight:500;white-space:nowrap}
+.pill i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.pill.green{color:var(--green);background:var(--green-bg)}
+.pill.gray{color:#5c6674;background:var(--gray-bg)}
+.pill.amber{color:var(--amber);background:var(--amber-bg)}
+.pill.red{color:var(--red);background:var(--red-bg)}
+.pill.blue{color:var(--accent-2);background:var(--accent-soft)}
+.tag{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 9px;border-radius:6px;border:1px solid var(--line);background:#fbfcfd;font-size:12.5px;color:var(--ink-2)}
+.tag b{font-weight:500;color:var(--ink)}
+.divider{height:1px;background:var(--line-2);margin:0}
+
+/* ===== 登录 ===== */
+.login{min-height:100vh;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:radial-gradient(1000px 560px at 50% -12%,#edf1fd 0%,rgba(237,241,253,0) 72%),#f6f7f9}
+.login:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(20,25,34,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(20,25,34,.045) 1px,transparent 1px);
+  background-size:72px 72px;
+  -webkit-mask-image:radial-gradient(720px 520px at 50% 42%,#000 5%,transparent 78%);
+  mask-image:radial-gradient(720px 520px at 50% 42%,#000 5%,transparent 78%)}
+.login-card{position:relative;z-index:2;width:432px;background:#fff;border:1px solid var(--line);border-radius:16px;
+  padding:32px 34px 26px;box-shadow:0 20px 60px rgba(18,24,40,.10),0 2px 6px rgba(18,24,40,.04)}
+.brand-row{display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(145deg,#4468e6,#24398f);color:#fff;
+  display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:.6px;box-shadow:0 4px 12px rgba(62,99,221,.28)}
+.brand-name{font-size:14.5px;font-weight:600;letter-spacing:.2px}
+.brand-sub{font-size:10.5px;color:var(--ink-3);letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.login h1{font-size:23px;font-weight:600;margin:26px 0 6px;letter-spacing:-.4px}
+.login .lead{font-size:12.8px;color:var(--ink-3);margin:0 0 18px}
+.conn-line{display:flex;align-items:center;gap:7px;font-size:11.8px;padding:8px 10px;border-radius:7px;margin-bottom:18px}
+.conn-line i{width:6px;height:6px;border-radius:50%}
+.conn-line.ok{background:#f3f8f5;color:var(--green)}
+.conn-line.ok i{background:var(--green);box-shadow:0 0 0 3px rgba(17,121,79,.10)}
+.conn-line.bad{background:var(--amber-bg);color:var(--amber)}
+.conn-line.bad i{background:var(--amber);box-shadow:0 0 0 3px rgba(169,100,0,.10)}
+.login form{display:flex;flex-direction:column;gap:14px}
+.login .inp{height:40px;font-size:13.5px}
+.login-submit{height:42px;width:100%;margin-top:4px;font-size:13.5px}
+.login-error{font-size:12.5px;color:var(--red);background:var(--red-bg);padding:8px 10px;border-radius:6px}
+.demo-box{display:flex;align-items:center;gap:7px;margin-top:16px;padding:10px 12px;border-radius:8px;background:#f8f9fb;
+  border:1px dashed #e2e5ec;font-size:12px;color:var(--ink-3)}
+.demo-box code{font-family:var(--mono);font-size:12px;color:var(--ink-2);background:#fff;border:1px solid var(--line);padding:1px 6px;border-radius:4px}
+.login-foot{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-2);display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:var(--ink-3)}
+.login-foot .links{display:flex;gap:14px}
+.login-foot a{color:var(--ink-2);cursor:pointer}
+.login-foot a:hover{color:var(--accent)}
+
+/* ===== 应用外壳 ===== */
+.app{display:flex;height:100vh;min-height:0;background:var(--bg)}
+.sidebar{width:236px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;transition:width .2s ease;overflow:hidden}
+.brand{height:62px;flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--line-2)}
+.brand .brand-mark{width:28px;height:28px;border-radius:8px;font-size:12px;flex:none}
+.brand .txt{min-width:0}
+.brand .brand-name{font-size:13.5px;line-height:1.3;white-space:nowrap}
+.brand .brand-sub{font-size:9.5px;letter-spacing:.8px}
+.nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px 12px 18px}
+.nav-group{margin-top:16px}
+.nav-label{font-size:10.5px;color:#9aa2b0;letter-spacing:.8px;padding:4px 10px 6px;white-space:nowrap}
+.nav-item{display:flex;align-items:center;gap:10px;height:38px;padding:0 10px;border-radius:8px;color:var(--ink-2);
+  font-size:13px;cursor:pointer;position:relative;white-space:nowrap;transition:.14s}
+.nav-item svg{flex:none;color:#767f8d}
+.nav-item:hover{background:#f6f8fb;color:var(--ink)}
+.nav-item.on{background:var(--accent-soft);color:var(--accent-2);font-weight:500}
+.nav-item.on svg{color:var(--accent-2)}
+.nav-item.on:before{content:"";position:absolute;left:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent)}
+.nav-item.sub{height:33px;padding-left:37px;font-size:12.5px}
+.nav-item.sub.on:before{top:7px;bottom:7px}
+.side-foot{flex:none;padding:12px;border-top:1px solid var(--line-2)}
+.collapse-btn{width:100%;justify-content:flex-start;color:var(--ink-3);font-size:12px;gap:8px}
+
+.app.collapsed .sidebar{width:64px}
+.app.collapsed .brand{padding:0;justify-content:center}
+.app.collapsed .brand .txt,.app.collapsed .nav-label,.app.collapsed .nav-item span,.app.collapsed .collapse-btn span{display:none}
+.app.collapsed .nav{padding:10px 8px}
+.app.collapsed .nav-item{padding:0;justify-content:center}
+.app.collapsed .nav-item.on:before{display:none}
+.app.collapsed .nav-item.sub{height:38px;font-size:0}
+.app.collapsed .side-foot .collapse-btn{justify-content:center}
+
+.main-wrap{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{height:60px;flex:none;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;
+  gap:12px;padding:0 22px;position:relative;z-index:20}
+.iconbtn{width:30px;height:30px;border:0;background:transparent;border-radius:7px;display:grid;place-items:center;color:var(--ink-2);cursor:pointer}
+.iconbtn:hover{background:#f3f5f9;color:var(--ink)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-3)}
+.crumb .sep{color:#c8cdd6}
+.crumb .cur{color:var(--ink-2);font-weight:500}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.env-pill{display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 9px;border:1px solid var(--line);border-radius:6px;
+  background:#fbfbfd;font-family:var(--mono);font-size:10.5px;color:var(--ink-2);cursor:pointer;letter-spacing:.3px}
+.env-pill:hover{border-color:#d5dae3}
+.env-pill .tagdev{color:var(--accent-2);font-weight:600}
+.env-pill .sep{color:#c8cdd6}
+.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-2)}
+.conn i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(17,121,79,.12)}
+.conn.bad i{background:var(--red);box-shadow:0 0 0 3px rgba(194,58,58,.12)}
+.conn.bad{color:var(--red)}
+.tb-div{width:1px;height:22px;background:var(--line)}
+.user{display:flex;align-items:center;gap:8px;cursor:pointer;border-radius:7px;padding:4px 6px 4px 4px}
+.user:hover{background:#f5f7fa}
+.avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(145deg,#5f7be8,#33509f);color:#fff;display:grid;place-items:center;font-size:11.5px;font-weight:600}
+.user .nm{font-size:12.5px;color:var(--ink-2)}
+.pop-wrap{position:relative}
+.pop{position:absolute;right:0;top:36px;width:286px;background:#fff;border:1px solid var(--line);border-radius:11px;
+  box-shadow:var(--shadow-lg);padding:8px;z-index:70}
+.pop h5{margin:0;font-size:11px;color:var(--ink-3);font-weight:500;letter-spacing:.4px;padding:8px 10px 6px}
+.pop-row{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px}
+.pop-row:hover{background:#f7f9fc}
+.pop-row .tt{font-size:12.5px;color:var(--ink);line-height:1.35}
+.pop-row .ds{font-size:11px;color:var(--ink-3);margin-top:1px}
+.pop-row .grow{flex:1;min-width:0}
+.pop-sep{height:1px;background:var(--line-2);margin:6px 4px}
+.pop-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:7px;font-size:12.5px;color:var(--ink-2);cursor:pointer}
+.pop-item:hover{background:#f7f9fc;color:var(--ink)}
+.pop-item.red{color:var(--red)}
+
+.main{flex:1;min-height:0;overflow-y:auto;padding:22px 26px 40px}
+.page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:18px}
+.page-head h1{font-size:21px;font-weight:600;margin:0;letter-spacing:-.3px}
+.page-head .desc{font-size:12.5px;color:var(--ink-3);margin:5px 0 0}
+.page-head .tools{display:flex;align-items:center;gap:10px;padding-top:3px;flex:none}
+.head-line{display:flex;align-items:baseline;gap:10px}
+
+/* ===== 卡片 ===== */
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+.card-h h3{margin:0;font-size:13.5px;font-weight:600;letter-spacing:.1px}
+.card-h .sub{font-size:11.5px;color:var(--ink-3);font-weight:400;margin-left:8px}
+.card-b{padding:16px}
+.card-b.tight{padding:0}
+.card-b.pad-sm{padding:12px 16px}
+
+/* ===== 表格 ===== */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;font-weight:500;font-size:11.5px;color:var(--ink-3);background:#fafbfc;padding:9px 14px;
+  border-bottom:1px solid var(--line);white-space:nowrap;letter-spacing:.2px}
+.tbl td{padding:11px 14px;border-bottom:1px solid var(--line-2);color:var(--ink-2);vertical-align:middle;white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:#fbfcfe}
+.tbl tbody tr.sel{background:#f6f8fe}
+.tbl tbody tr.sel:hover{background:#f1f4fd}
+.tbl .t-title{color:var(--ink);font-weight:500}
+.tbl .t-sub{font-size:10.5px;color:#9aa2b0;margin-top:2px;font-variant-numeric:tabular-nums}
+.tbl .t-strong{color:var(--ink);font-weight:600}
+.tbl .right{text-align:right}
+.tbl .center{text-align:center}
+.tbl td .state-box{white-space:normal}
+.tbl.dense td{padding:9px 14px}
+.tbl-click tbody tr{cursor:pointer}
+
+.pager{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line-2);font-size:12px;color:var(--ink-3)}
+.pager .pgs{display:flex;align-items:center;gap:5px}
+.pg{min-width:28px;height:28px;padding:0 7px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:12px;color:var(--ink-2);cursor:pointer}
+.pg:hover{border-color:#d2d7e1;background:#fbfbfd}
+.pg.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.pg[disabled]{opacity:.4;cursor:not-allowed}
+
+/* ===== 筛选栏 ===== */
+.filter{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.filter .field{width:172px}
+.filter .field.wide{width:220px}
+.filter .field .lbl{font-size:11.5px;color:var(--ink-3)}
+
+/* ===== 指标卡 ===== */
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.metric{padding:14px 16px 13px;position:relative;overflow:hidden}
+.metric .k{font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.metric .v{font-size:24px;font-weight:600;letter-spacing:-.7px;margin-top:8px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric .v .u{font-size:12px;font-weight:500;color:var(--ink-3);letter-spacing:0;margin-left:3px}
+.metric .d{font-size:11px;color:var(--ink-3);margin-top:6px;display:flex;align-items:center;gap:6px}
+.metric .d .up{color:var(--green)}
+.metric .d .down{color:var(--red)}
+.metric .d .warn{color:var(--amber)}
+.mini-bar{height:4px;background:#edf0f6;border-radius:999px;margin-top:10px;overflow:hidden}
+.mini-bar span{display:block;height:100%;background:var(--accent);border-radius:999px;opacity:.9}
+
+/* ===== 图表 ===== */
+.chart{width:100%;height:196px}
+.chart-row{display:grid;gap:14px;margin-bottom:14px}
+.chart-row.c2{grid-template-columns:minmax(0,1.62fr) minmax(0,1fr)}
+.chart-row.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.legend-list{display:flex;flex-direction:column;gap:0;justify-content:center;padding-right:6px}
+.ll-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #f0f2f5;font-size:12px}
+.ll-row:last-child{border-bottom:0}
+.ll-row .nm{display:flex;align-items:center;gap:7px;color:var(--ink-2)}
+.ll-row .nm i{width:7px;height:7px;border-radius:2px}
+.ll-row .vl{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.donut-wrap{display:flex;align-items:center;gap:6px;height:196px}
+.donut-wrap .chart{height:150px;width:150px;flex:none}
+.donut-wrap .legend-list{flex:1}
+
+/* ===== 状态块 ===== */
+.state-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+  padding:44px 20px;text-align:center;min-height:260px}
+.state-box .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:#f4f6fa;color:#98a1b0;margin-bottom:2px}
+.state-box h4{margin:0;font-size:13.5px;font-weight:600}
+.state-box p{margin:0;font-size:12px;color:var(--ink-3);max-width:520px;line-height:1.7}
+.state-box .btn{margin-top:8px}
+.state-box.error .ic{background:var(--red-bg);color:var(--red)}
+.state-box.empty .ic{background:#f6f7fa;color:#a4acba}
+.state-code{font-family:var(--mono);font-size:11.5px;color:#8b6a43;background:#fdf7ec;border:1px dashed #eeddc0;
+  padding:7px 10px;border-radius:6px;max-width:640px;word-break:break-all;text-align:left}
+.skeleton{padding:4px 0}
+.sk{background:linear-gradient(90deg,#edf0f4 25%,#f6f7fa 37%,#edf0f4 63%);background-size:400% 100%;
+  animation:sh 1.4s ease infinite;border-radius:6px}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.sk-head{height:22px;width:210px;margin-bottom:20px}
+.sk-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.sk-card{height:96px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:14px}
+.sk-card .sk{height:10px;width:60%;margin-bottom:12px}
+.sk-card .sk.big{height:20px;width:45%;margin-bottom:0}
+.sk-block{height:250px;border-radius:10px;background:#fff;border:1px solid var(--line);padding:16px}
+.sk-block .sk{height:100%;border-radius:6px}
+
+/* ===== 弹窗 / 抽屉 / 提示 ===== */
+.overlay{position:fixed;inset:0;background:rgba(16,21,31,.38);backdrop-filter:blur(2px);z-index:80;display:grid;place-items:center;animation:fade .16s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{width:440px;background:#fff;border-radius:13px;box-shadow:0 24px 64px rgba(12,18,30,.28);overflow:hidden;animation:pop .18s ease}
+@keyframes pop{from{transform:translateY(8px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:flex-start;gap:11px;padding:20px 22px 0}
+.modal-ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--accent-soft);color:var(--accent-2)}
+.modal-ic.red{background:var(--red-bg);color:var(--red)}
+.modal-ic.amber{background:var(--amber-bg);color:var(--amber)}
+.modal-h h3{margin:1px 0 0;font-size:15px;font-weight:600}
+.modal-b{padding:12px 22px 4px;font-size:13px;color:var(--ink-2);line-height:1.7}
+.modal-b p{margin:0 0 8px}
+.modal-b .kv{background:#f8f9fb;border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;margin:10px 0 6px;font-size:12.5px}
+.modal-b .kv div{display:flex;gap:10px;padding:3px 0}
+.modal-b .kv .k{color:var(--ink-3);width:66px;flex:none}
+.modal-b .kv .v{color:var(--ink);font-family:var(--mono);font-size:12px;word-break:break-all}
+.modal-b .warn-line{display:flex;gap:8px;padding:9px 11px;border-radius:7px;background:var(--amber-bg);color:#8a5310;font-size:12px;line-height:1.6;margin-top:10px}
+.modal-f{display:flex;justify-content:flex-end;gap:9px;padding:16px 22px 20px}
+.modal-f .btn{min-width:78px}
+
+.drawer-ov{position:fixed;inset:0;background:rgba(16,21,31,.34);z-index:75;animation:fade .16s ease}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:520px;background:#fff;border-left:1px solid var(--line);
+  box-shadow:-16px 0 48px rgba(15,22,35,.16);z-index:76;display:flex;flex-direction:column;animation:slidein .2s ease}
+@keyframes slidein{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+.drawer-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--line-2)}
+.drawer-h h3{margin:0;font-size:15px;font-weight:600}
+.drawer-h .sub{font-size:11.5px;color:var(--ink-3);margin-top:3px;font-family:var(--mono)}
+.drawer-b{flex:1;overflow-y:auto;padding:18px 22px 30px}
+.drawer-sec{margin-bottom:22px}
+.drawer-sec h4{margin:0 0 10px;font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.4px}
+.kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
+.kv-cell{background:#fff;padding:9px 11px}
+.kv-cell .k{font-size:11px;color:var(--ink-3)}
+.kv-cell .v{font-size:12.8px;color:var(--ink);margin-top:2px;font-variant-numeric:tabular-nums;word-break:break-all}
+.codebox{background:#f8f9fb;border:1px solid var(--line-2);border-radius:8px;padding:12px;font-family:var(--mono);
+  font-size:11.5px;line-height:1.8;color:var(--ink-2);white-space:pre;overflow-x:auto}
+.toast-root{position:fixed;bottom:24px;right:26px;z-index:95;display:flex;flex-direction:column;gap:9px;pointer-events:none}
+.toast{display:flex;align-items:flex-start;gap:9px;min-width:240px;max-width:380px;background:#fff;border:1px solid var(--line);
+  border-radius:9px;padding:11px 13px;box-shadow:0 10px 30px rgba(16,22,34,.14);font-size:12.5px;color:var(--ink-2);
+  animation:toastin .2s ease;pointer-events:auto}
+@keyframes toastin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.toast .bar{width:3px;border-radius:2px;align-self:stretch;background:var(--green);flex:none}
+.toast.err .bar{background:var(--red)}
+.toast.warn .bar{background:var(--amber)}
+.toast .tt{color:var(--ink);font-weight:500}
+.toast .ds{font-size:11.5px;color:var(--ink-3);margin-top:1px}
+
+/* ===== 表单页 ===== */
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+.form-sec{padding:18px 20px}
+.form-sec + .form-sec{border-top:1px solid var(--line-2)}
+.form-sec .sec-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.form-sec .sec-h h3{margin:0;font-size:13.5px;font-weight:600}
+.form-sec .sec-h .note{font-size:11.5px;color:var(--ink-3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
+.grid2 .full{grid-column:1/-1}
+.form-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line-2);
+  background:#fff;border-radius:0 0 10px 10px}
+.target-row{display:grid;grid-template-columns:150px 1fr 32px;gap:10px;align-items:center;margin-bottom:10px}
+.target-row .inp{height:34px}
+.del-row{width:30px;height:30px;border:1px solid transparent;background:transparent;border-radius:6px;color:#9aa2b0;cursor:pointer;display:grid;place-items:center}
+.del-row:hover{background:var(--red-bg);color:var(--red);border-color:#f2d5d5}
+.add-row{margin-top:4px}
+.preview-box{aspect-ratio:16/9;border-radius:9px;border:1px dashed #dfe3eb;background:
+  linear-gradient(135deg,#f7f8fb,#f2f4f8);display:grid;place-items:center;text-align:center;padding:14px;overflow:hidden;position:relative}
+.preview-box .ph{font-size:11.5px;color:#9aa2b0;line-height:1.7}
+.preview-box .corner{position:absolute;top:8px;left:8px;font-family:var(--mono);font-size:9.5px;color:#aab2bf;background:#fff;border:1px solid #e8ebf1;padding:1px 5px;border-radius:4px}
+.tips{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.tips li{display:flex;gap:8px;font-size:12px;color:var(--ink-2);line-height:1.6}
+.tips li:before{content:"";width:4px;height:4px;border-radius:50%;background:#c3c9d4;margin-top:8px;flex:none}
+
+/* ===== 详情页 ===== */
+.detail-grid{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:16px;align-items:start}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.dl-item .k{font-size:11.5px;color:var(--ink-3);margin-bottom:3px}
+.dl-item .v{font-size:13px;color:var(--ink);word-break:break-all}
+.dl-item .v .mono{font-size:12px;color:var(--ink-2)}
+.budget-big{display:flex;align-items:flex-end;gap:8px;margin-bottom:2px}
+.budget-big .b{font-size:26px;font-weight:600;letter-spacing:-.8px;font-variant-numeric:tabular-nums;line-height:1.1}
+.budget-big .u{font-size:11.5px;color:var(--ink-3);margin-bottom:4px}
+.progress{height:6px;border-radius:4px;background:#eff1f5;overflow:hidden;margin:12px 0 8px}
+.progress span{display:block;height:100%;border-radius:4px;background:var(--accent);transition:width .3s}
+.progress.red span{background:var(--red)}
+.progress.amber span{background:var(--amber)}
+.mini-metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:9px;overflow:hidden}
+.mini-metrics .m{background:#fff;padding:12px 13px}
+.mini-metrics .m .k{font-size:11px;color:var(--ink-3)}
+.mini-metrics .m .v{font-size:17px;font-weight:600;margin-top:4px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.mini-metrics .m .v .u{font-size:11px;font-weight:400;color:var(--ink-3);margin-left:2px}
+
+/* ===== 竞价实验室 ===== */
+.lab-grid{display:grid;grid-template-columns:392px minmax(0,1fr);gap:16px;align-items:start}
+.preset-row{display:flex;gap:6px;flex-wrap:wrap}
+.preset{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:11.5px;color:var(--ink-2);cursor:pointer;transition:.14s}
+.preset:hover{border-color:#cfd5e0;background:#fbfbfd}
+.preset.on{background:var(--accent-soft);border-color:#c8d3fa;color:var(--accent-2);font-weight:500}
+.lab-form{display:flex;flex-direction:column;gap:13px}
+.lab-form .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+.req-id{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;color:var(--ink-2);background:#f8f9fb;
+  border:1px solid var(--line-2);border-radius:6px;padding:4px 8px}
+.copybtn{border:0;background:transparent;color:#9aa2b0;cursor:pointer;padding:0;display:grid;place-items:center}
+.copybtn:hover{color:var(--accent)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:16px 16px 6px}
+.step{position:relative;padding-right:12px}
+.step .line{position:absolute;left:26px;right:2px;top:11px;height:1px;background:#d9e2d9}
+.step:last-child .line{display:none}
+.step .hd{display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--green-bg);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.step .tt{font-size:12px;color:var(--ink);font-weight:500;line-height:1.35}
+.step .ds{font-size:11px;color:var(--ink-3);margin:7px 0 2px;line-height:1.5;padding-right:6px}
+.winner{padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:16px;align-items:center}
+.winner.fb{background:#fffdf7;border:1px dashed #eed9ae}
+.win-title{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.win-title h3{margin:0;font-size:16px;font-weight:600;letter-spacing:-.2px}
+.win-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--ink-3)}
+.win-meta b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+.price-box{border-left:1px solid var(--line-2);padding-left:16px}
+.price-box .k{font-size:11.5px;color:var(--ink-3)}
+.price-box .p{font-size:28px;font-weight:600;letter-spacing:-1px;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.price-box .p .c{font-size:14px;font-weight:500;margin-right:2px}
+.price-box .b{font-size:11.5px;color:var(--ink-3)}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line-2)}
+.stat-strip .s{padding:12px 16px;border-right:1px solid var(--line-2)}
+.stat-strip .s:last-child{border-right:0}
+.stat-strip .k{font-size:11px;color:var(--ink-3)}
+.stat-strip .v{font-size:15px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* ===== 监控 ===== */
+.svc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.svc{padding:13px 15px}
+.svc .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.svc .nm{font-size:12.5px;font-weight:600;color:var(--ink)}
+.svc .sub{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:2px}
+.svc .val{display:flex;align-items:flex-end;gap:6px;margin-top:12px}
+.svc .val .b{font-size:20px;font-weight:600;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.svc .val .u{font-size:11px;color:var(--ink-3);margin-bottom:3px}
+.svc .ft{font-size:10.5px;color:var(--ink-3);margin-top:7px;display:flex;justify-content:space-between;gap:6px}
+.lag-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 16px;border-bottom:1px solid var(--line-2)}
+.lag-card{border:1px solid var(--line);border-radius:9px;padding:11px 13px;background:#fcfcfe}
+.lag-card .h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lag-card .g{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.lag-card .n{font-size:20px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.lag-card .n small{font-size:10.5px;font-weight:400;color:var(--ink-3);margin-left:4px;letter-spacing:0}
+.lag-card .spark{margin-top:6px;width:100%;display:block;opacity:.85}
+.warn-banner{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;background:var(--amber-bg);
+  border:1px solid #f2ddba;color:#8a5310;font-size:12.5px;margin-bottom:14px}
+.warn-banner b{color:#7a4708}
+.warn-banner .x{margin-left:auto;border:0;background:transparent;color:#b08245;cursor:pointer;font-size:11.5px}
+.nt{font-size:11.5px;color:var(--ink-3);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+@media (max-width:1440px){
+  .main{padding:20px 22px 36px}
+  .two-col,.detail-grid{grid-template-columns:minmax(0,1fr) 336px}
+  .lab-grid{grid-template-columns:352px minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modalRoot"></div>
+<div id="toastRoot" class="toast-root"></div>
+<div id="drawerRoot"></div>
+<script src="https://fastly.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+<script>
+/* ================= 基础工具 ================= */
+const pad = n => String(n).padStart(2, '0');
+const fmtInt = n => Math.round(n).toLocaleString('en-US');
+const money = (n, d = 2) => Number(n).toFixed(d);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function ts(offsetMin = 0) {
+  const d = new Date(Date.now() - offsetMin * 60000);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+function clock() {
+  const d = new Date();
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+const CAT = { travel: '旅行', mobile: '数码', game: '游戏', education: '教育', home: '家居', food: '餐饮', finance: '金融', beauty: '美妆' };
+const DIMS = { '1': '地域', '2': '年龄段', '3': '性别', '4': '兴趣', '5': '操作系统', '6': '设备' };
+const DIM_PH = { '1': '如 110000', '2': '如 25-34', '3': '如 1', '4': '如 数码、旅行', '5': '如 iOS', '6': '如 iPhone 15' };
+const ST = {
+  active: { t: '在投', c: 'green' },
+  paused: { t: '暂停', c: 'gray' },
+  exhausted: { t: '预算耗尽', c: 'red' }
+};
+
+function ico(name, size = 16) {
+  const p = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    megaphone: '<path d="M3 11v2a1 1 0 0 0 1 1h2l9 5V5L6 10H4a1 1 0 0 0-1 1z"/><path d="M18 9a3 3 0 0 1 0 6"/>',
+    flask: '<path d="M9 3h6"/><path d="M10 3v5.5L5 17a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 17L14 8.5V3"/><path d="M7.5 14h9"/>',
+    database: '<ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/><path d="M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
+    activity: '<path d="M3 12h4l2.5-7 4 14L16.5 12H21"/>',
+    chevron: '<polyline points="6 9 12 15 18 9"/>',
+    chevronL: '<polyline points="15 18 9 12 15 6"/>',
+    chevronR: '<polyline points="9 18 15 12 9 6"/>',
+    menu: '<line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/>',
+    search: '<circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/>',
+    refresh: '<path d="M20 11a8 8 0 1 0-2.4 6.3"/><polyline points="20 5 20 11 14 11"/>',
+    plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    x: '<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
+    trash: '<path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
+    edit: '<path d="M12 20h8"/><path d="M16.5 4.5l3 3L8 19H5v-3z"/>',
+    pause: '<rect x="7" y="5" width="3.2" height="14" rx="1"/><rect x="13.8" y="5" width="3.2" height="14" rx="1"/>',
+    play: '<path d="M7 4.5l12 7.5-12 7.5z"/>',
+    alert: '<path d="M12 3l9.5 17h-19z"/><line x1="12" y1="10" x2="12" y2="14.5"/><circle cx="12" cy="17.4" r=".8"/>',
+    check: '<polyline points="4 12.5 9.5 18 20 6.5"/>',
+    info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r=".9"/>',
+    copy: '<rect x="8" y="4" width="12" height="14" rx="2"/><path d="M16 4V2.8A.8.8 0 0 0 15.2 2H4.8A.8.8 0 0 0 4 2.8v12.4c0 .4.4.8.8.8H8"/>',
+    logout: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 8l-4 4 4 4"/><line x1="6" y1="12" x2="16" y2="12"/>',
+    bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    inbox: '<path d="M3 13h4l2 3h6l2-3h4"/><path d="M6 4h12l3 9v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5z"/>',
+    filter: '<polyline points="3 5 21 5 14 13 14 20 10 18 10 13 3 5"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><polyline points="12 7 12 12 16 14"/>',
+    external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+  }[name] || '';
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+}
+
+/* ================= 演示数据 ================= */
+const ADS = [
+  { id: 'A1001', title: '星港旅行 · 海岛自由行', adv: '5001', cat: 'travel', bid: 3.24, budget: 2000, balance: 1268.4, status: 'active', updated: '2026-11-26 09:41:22', spend: 42860, slot: 'slot-01', url: 'https://cdn.example.com/creative/xg-travel.jpg', targets: [{ dim: '1', val: '310000' }, { dim: '4', val: '旅行' }, { dim: '3', val: '2' }] },
+  { id: 'A1002', title: '极光手机 · 影像旗舰预售', adv: '5002', cat: 'mobile', bid: 5.6, budget: 5000, balance: 812.35, status: 'active', updated: '2026-11-26 10:12:08', spend: 31240, slot: 'slot-01', url: 'https://cdn.example.com/creative/aurora-phone.jpg', targets: [{ dim: '1', val: '110000' }, { dim: '2', val: '25-34' }, { dim: '5', val: 'iOS' }] },
+  { id: 'A1003', title: '启明学堂 · 考研全程班', adv: '5003', cat: 'education', bid: 2.15, budget: 1500, balance: 0, status: 'exhausted', updated: '2026-11-26 08:04:55', spend: 24150, slot: 'slot-02', url: 'https://cdn.example.com/creative/qm-edu.jpg', targets: [{ dim: '2', val: '18-24' }, { dim: '1', val: '420000' }] },
+  { id: 'A1004', title: '云图游戏 · 新赛季预约', adv: '5004', cat: 'game', bid: 4.18, budget: 3000, balance: 2140.9, status: 'active', updated: '2026-11-25 21:36:40', spend: 26880, slot: 'slot-01', url: 'https://cdn.example.com/creative/yt-game.jpg', targets: [{ dim: '2', val: '18-24' }, { dim: '5', val: 'Android' }] },
+  { id: 'A1005', title: '简家家居 · 秋季新品', adv: '5005', cat: 'home', bid: 1.96, budget: 1200, balance: 730.1, status: 'paused', updated: '2026-11-25 18:02:10', spend: 19870, slot: 'slot-03', url: 'https://cdn.example.com/creative/jj-home.jpg', targets: [{ dim: '1', val: '440000' }, { dim: '3', val: '2' }] },
+  { id: 'A1006', title: '沸点咖啡 · 门店券包', adv: '5006', cat: 'food', bid: 1.28, budget: 800, balance: 356.2, status: 'active', updated: '2026-11-26 07:25:31', spend: 16420, slot: 'slot-02', url: 'https://cdn.example.com/creative/fd-coffee.jpg', targets: [{ dim: '1', val: '310000' }, { dim: '2', val: '25-34' }] },
+  { id: 'A1007', title: '迅达租车 · 机场接送', adv: '5007', cat: 'travel', bid: 3.05, budget: 1800, balance: 0, status: 'exhausted', updated: '2026-11-25 23:59:02', spend: 14260, slot: 'slot-01', url: 'https://cdn.example.com/creative/xd-car.jpg', targets: [{ dim: '1', val: '310000' }, { dim: '4', val: '出行' }] },
+  { id: 'A1008', title: '蓝湖理财 · 稳健组合', adv: '5008', cat: 'finance', bid: 6.72, budget: 6000, balance: 3712.55, status: 'active', updated: '2026-11-26 11:03:47', spend: 11890, slot: 'slot-03', url: 'https://cdn.example.com/creative/lh-finance.jpg', targets: [{ dim: '2', val: '35-44' }, { dim: '1', val: '110000' }] },
+  { id: 'A1009', title: '星野美妆 · 精华套装', adv: '5009', cat: 'beauty', bid: 2.88, budget: 2500, balance: 1580, status: 'active', updated: '2026-11-26 09:16:19', spend: 9760, slot: 'slot-02', url: 'https://cdn.example.com/creative/xy-beauty.jpg', targets: [{ dim: '3', val: '2' }, { dim: '4', val: '美妆' }] },
+  { id: 'A1010', title: '悠学英语 · 口语训练营', adv: '5010', cat: 'education', bid: 1.64, budget: 1000, balance: 402.3, status: 'paused', updated: '2026-11-24 15:44:12', spend: 8430, slot: 'slot-02', url: 'https://cdn.example.com/creative/yx-english.jpg', targets: [{ dim: '2', val: '18-24' }, { dim: '5', val: 'iOS' }] },
+  { id: 'A1011', title: '北屿民宿 · 周末两日', adv: '5011', cat: 'travel', bid: 2.42, budget: 1600, balance: 933.6, status: 'active', updated: '2026-11-26 06:51:05', spend: 7260, slot: 'slot-03', url: 'https://cdn.example.com/creative/by-stay.jpg', targets: [{ dim: '1', val: '330000' }, { dim: '4', val: '旅行' }] },
+  { id: 'A1012', title: '远山户外 · 冲锋衣系列', adv: '5012', cat: 'mobile', bid: 3.47, budget: 2200, balance: 1104.8, status: 'active', updated: '2026-11-25 20:08:33', spend: 5120, slot: 'slot-01', url: 'https://cdn.example.com/creative/ys-outdoor.jpg', targets: [{ dim: '3', val: '1' }, { dim: '4', val: '户外' }] }
+];
+
+const RANGE_META = {
+  '1h': { label: '最近 1 小时', mul: 1 / 24, delta: '+1.8%', x: 12, unit: '5 分钟' },
+  '24h': { label: '最近 24 小时', mul: 1, delta: '+6.2%', x: 24, unit: '小时' },
+  '7d': { label: '最近 7 天', mul: 7, delta: '+18.4%', x: 7, unit: '天' },
+  custom: { label: '自定义', mul: 1.12, delta: '+3.4%', x: 24, unit: '小时' }
+};
+const BASE_REQ = [46800, 42100, 38600, 35200, 40800, 51200, 58600, 62400, 60100, 57800, 56200, 54900, 53400, 55800, 57100, 59600, 61200, 62400, 61800, 58900, 56200, 53600, 50200, 47200];
+const BASE_EXP = [32100, 28800, 26100, 23800, 27900, 35400, 41200, 43800, 42100, 40200, 39100, 38200, 37100, 38800, 39700, 41500, 42800, 43900, 43300, 41200, 39400, 37400, 35200, 32800];
+const BASE_SPEND = [6100, 4900, 4200, 3600, 5100, 7200, 8400, 9200, 8800, 8300, 8100, 7900, 7600, 8000, 8200, 8700, 9000, 9200, 9100, 8600, 8100, 7700, 7100, 6500];
+const GROUP_LAG = { 'hourly-preagg': 4120, 'billing-recon': 5830, 'freq-antifraud': 2530 };
+const KAFKA_PARTS = [
+  { g: 'hourly-preagg', topic: 'rtb-bid-event', p: 0, committed: 1820340, latest: 1821820 },
+  { g: 'hourly-preagg', topic: 'rtb-bid-event', p: 1, committed: 1819880, latest: 1821200 },
+  { g: 'hourly-preagg', topic: 'rtb-bid-event', p: 2, committed: 1821100, latest: 1822420 },
+  { g: 'billing-recon', topic: 'rtb-billing-event', p: 0, committed: 904420, latest: 907330 },
+  { g: 'billing-recon', topic: 'rtb-billing-event', p: 1, committed: 903870, latest: 906790 },
+  { g: 'freq-antifraud', topic: 'rtb-bid-event', p: 0, committed: 512040, latest: 513280 },
+  { g: 'freq-antifraud', topic: 'rtb-bid-event', p: 1, committed: 511660, latest: 512950 }
+];
+const BID_LOG = [
+  { req: 'RTB-20261126-7F3A91', ad: 'A1002', region: '110000', cand: 9, price: 4.19, fb: false, matchMs: 3.1, billMs: 2.8, totalMs: 12, time: '2026-11-26 11:24:31' },
+  { req: 'RTB-20261126-7F3A88', ad: 'A1004', region: '310000', cand: 11, price: 3.46, fb: false, matchMs: 3.6, billMs: 3.1, totalMs: 14, time: '2026-11-26 11:24:18' },
+  { req: 'RTB-20261126-7F3A72', ad: 'FB-001', region: '650000', cand: 6, price: 0, fb: true, matchMs: 2.4, billMs: 0.6, totalMs: 9, time: '2026-11-26 11:24:06' },
+  { req: 'RTB-20261126-7F3A61', ad: 'A1001', region: '310000', cand: 8, price: 2.89, fb: false, matchMs: 2.9, billMs: 2.5, totalMs: 11, time: '2026-11-26 11:23:52' },
+  { req: 'RTB-20261126-7F3A5C', ad: 'A1008', region: '110000', cand: 12, price: 5.34, fb: false, matchMs: 4.0, billMs: 3.4, totalMs: 16, time: '2026-11-26 11:23:41' },
+  { req: 'RTB-20261126-7F3A40', ad: 'A1009', region: '330000', cand: 7, price: 2.31, fb: false, matchMs: 2.6, billMs: 2.2, totalMs: 10, time: '2026-11-26 11:23:27' },
+  { req: 'RTB-20261126-7F3A2B', ad: 'A1006', region: '310000', cand: 5, price: 1.06, fb: false, matchMs: 2.1, billMs: 1.8, totalMs: 8, time: '2026-11-26 11:23:14' },
+  { req: 'RTB-20261126-7F3A19', ad: 'FB-001', region: '440000', cand: 4, price: 0, fb: true, matchMs: 1.9, billMs: 0.5, totalMs: 7, time: '2026-11-26 11:23:02' },
+  { req: 'RTB-20261126-7F39F7', ad: 'A1011', region: '330000', cand: 9, price: 2.18, fb: false, matchMs: 3.0, billMs: 2.6, totalMs: 12, time: '2026-11-26 11:22:48' },
+  { req: 'RTB-20261126-7F39E4', ad: 'A1012', region: '110000', cand: 10, price: 2.94, fb: false, matchMs: 3.3, billMs: 2.9, totalMs: 13, time: '2026-11-26 11:22:35' },
+  { req: 'RTB-20261126-7F39D1', ad: 'A1002', region: '110000', cand: 9, price: 4.62, fb: false, matchMs: 3.2, billMs: 2.7, totalMs: 12, time: '2026-11-26 11:22:21' },
+  { req: 'RTB-20261126-7F39C0', ad: 'A1003', region: '420000', cand: 6, price: 1.72, fb: false, matchMs: 2.5, billMs: 2.1, totalMs: 9, time: '2026-11-26 11:22:08' },
+  { req: 'RTB-20261126-7F39AE', ad: 'A1005', region: '440000', cand: 8, price: 1.54, fb: false, matchMs: 2.8, billMs: 2.3, totalMs: 11, time: '2026-11-26 11:21:55' },
+  { req: 'RTB-20261126-7F399C', ad: 'FB-001', region: '120000', cand: 3, price: 0, fb: true, matchMs: 1.7, billMs: 0.5, totalMs: 6, time: '2026-11-26 11:21:42' }
+];
+const BILLING = [
+  { evt: 'evt-9f21c0a3e7', ad: 'A1002', adv: '5002', price: 4.19, time: '2026-11-26 11:24:31' },
+  { evt: 'evt-9f21c09b12', ad: 'A1004', adv: '5004', price: 3.46, time: '2026-11-26 11:24:18' },
+  { evt: 'evt-9f21c08d44', ad: 'A1001', adv: '5001', price: 2.89, time: '2026-11-26 11:23:52' },
+  { evt: 'evt-9f21c07f90', ad: 'A1008', adv: '5008', price: 5.34, time: '2026-11-26 11:23:41' },
+  { evt: 'evt-9f21c06c25', ad: 'A1009', adv: '5009', price: 2.31, time: '2026-11-26 11:23:27' },
+  { evt: 'evt-9f21c05a81', ad: 'A1006', adv: '5006', price: 1.06, time: '2026-11-26 11:23:14' },
+  { evt: 'evt-9f21c04812', ad: 'A1011', adv: '5011', price: 2.18, time: '2026-11-26 11:22:48' },
+  { evt: 'evt-9f21c03677', ad: 'A1012', adv: '5012', price: 2.94, time: '2026-11-26 11:22:35' },
+  { evt: 'evt-9f21c02419', ad: 'A1002', adv: '5002', price: 4.62, time: '2026-11-26 11:22:21' },
+  { evt: 'evt-9f21c01203', ad: 'A1003', adv: '5003', price: 1.72, time: '2026-11-26 11:22:08' },
+  { evt: 'evt-9f21bffd38', ad: 'A1005', adv: '5005', price: 1.54, time: '2026-11-26 11:21:55' },
+  { evt: 'evt-9f21bfe9c1', ad: 'A1006', adv: '5006', price: 1.19, time: '2026-11-26 11:21:39' }
+];
+
+const LAB_PRESETS = {
+  normal: {
+    label: '正常命中',
+    form: { slot: 'slot-01', region: '110000', age: '28', bucket: '', gender: '1', interests: '数码,旅行', category: 'mobile' },
+    result: {
+      reqId: 'bid-7f3a91c2-4d18-4a6e-9b02-31c5e7a0',
+      hasAd: true, fallback: false, wallMs: 12, candidates: 9, matched: 4,
+      winner: { id: 'A1002', title: '极光手机 · 影像旗舰预售', adv: '5002', bid: '5.6000', price: '4.1900' },
+      billing: '二价计费（CPM）',
+      rows: [
+        { id: 'A1008', title: '蓝湖理财 · 稳健组合', adv: '5008', bid: '6.7200', match: false, budget: '充足', note: '定向不匹配（类目 finance）', win: false },
+        { id: 'A1002', title: '极光手机 · 影像旗舰预售', adv: '5002', bid: '5.6000', match: true, budget: '充足', note: '命中 3/3 条定向', win: true },
+        { id: 'A1004', title: '云图游戏 · 新赛季预约', adv: '5004', bid: '4.1800', match: true, budget: '充足', note: '命中 2/3 条定向', win: false },
+        { id: 'A1001', title: '星港旅行 · 海岛自由行', adv: '5001', bid: '3.2400', match: true, budget: '充足', note: '命中 1/3 条定向', win: false },
+        { id: 'A1007', title: '迅达租车 · 机场接送', adv: '5007', bid: '3.0500', match: true, budget: '耗尽', note: '预算不足，跳过', win: false },
+        { id: 'A1009', title: '星野美妆 · 精华套装', adv: '5009', bid: '2.8800', match: false, budget: '充足', note: '定向不匹配（性别）', win: false }
+      ]
+    }
+  },
+  fallback: {
+    label: '无候选走兜底',
+    form: { slot: 'slot-01', region: '650000', age: '46', bucket: '45-54', gender: '2', interests: '母婴,亲子', category: 'baby' },
+    result: {
+      reqId: 'bid-7f3a88d0-91b2-4c37-8a15-6e2d90f4',
+      hasAd: true, fallback: true, wallMs: 9, candidates: 6, matched: 0,
+      winner: { id: 'FB-001', title: '平台兜底 · 品牌曝光位', adv: '平台', bid: '0.0000', price: '0.0000' },
+      billing: '兜底不计费',
+      rows: [
+        { id: 'A1001', title: '星港旅行 · 海岛自由行', adv: '5001', bid: '3.2400', match: false, budget: '充足', note: '定向不匹配（地域）', win: false },
+        { id: 'A1004', title: '云图游戏 · 新赛季预约', adv: '5004', bid: '4.1800', match: false, budget: '充足', note: '定向不匹配（年龄段）', win: false },
+        { id: 'A1002', title: '极光手机 · 影像旗舰预售', adv: '5002', bid: '5.6000', match: false, budget: '充足', note: '定向不匹配（地域）', win: false },
+        { id: 'A1010', title: '悠学英语 · 口语训练营', adv: '5010', bid: '1.6400', match: false, budget: '充足', note: '广告已暂停', win: false },
+        { id: 'A1006', title: '沸点咖啡 · 门店券包', adv: '5006', bid: '1.2800', match: false, budget: '充足', note: '定向不匹配（年龄）', win: false },
+        { id: 'A1012', title: '远山户外 · 冲锋衣系列', adv: '5012', bid: '3.4700', match: false, budget: '充足', note: '定向不匹配（性别）', win: false },
+        { id: 'FB-001', title: '平台兜底 · 品牌曝光位', adv: '平台', bid: '0.0000', match: true, budget: '—', note: '候选为空，触发兜底', win: true }
+      ]
+    }
+  },
+  shift: {
+    label: '预算不足顺延',
+    form: { slot: 'slot-01', region: '310000', age: '31', bucket: '', gender: '2', interests: '旅行,出行', category: 'travel' },
+    result: {
+      reqId: 'bid-7f3a610a-55c7-4e21-b7f9-08a4d2c6',
+      hasAd: true, fallback: false, wallMs: 11, candidates: 8, matched: 3,
+      winner: { id: 'A1001', title: '星港旅行 · 海岛自由行', adv: '5001', bid: '3.2400', price: '2.8900' },
+      billing: '二价计费（CPM）',
+      rows: [
+        { id: 'A1007', title: '迅达租车 · 机场接送', adv: '5007', bid: '3.0500', match: true, budget: '耗尽', note: '出价最高，但预算耗尽', win: false },
+        { id: 'A1001', title: '星港旅行 · 海岛自由行', adv: '5001', bid: '3.2400', match: true, budget: '充足', note: '顺延为最高有效出价', win: true },
+        { id: 'A1009', title: '星野美妆 · 精华套装', adv: '5009', bid: '2.8800', match: true, budget: '充足', note: '次高价，决定结算价', win: false },
+        { id: 'A1011', title: '北屿民宿 · 周末两日', adv: '5011', bid: '2.4200', match: true, budget: '充足', note: '定向不匹配（地域）', win: false },
+        { id: 'A1005', title: '简家家居 · 秋季新品', adv: '5005', bid: '1.9600', match: false, budget: '充足', note: '广告已暂停', win: false }
+      ]
+    }
+  }
+};
+
+/* ================= 状态 ================= */
+const S = {
+  authed: false, route: 'dashboard', collapsed: false, loading: false,
+  range: '24h', advFilter: '', autoRefresh: false, updatedAt: '11:24:30', dashNonce: 0,
+  loginUser: 'admin', loginPass: 'rtb-demo-2026', loginErr: '', loginLoading: false,
+  mockFail: false, mockEmpty: false, envOpen: false, userOpen: false,
+  ads: ADS.map(a => ({ ...a, targets: a.targets.map(t => ({ ...t })) })),
+  adFilters: { adv: '', title: '', status: 'all' },
+  adPage: 1, adPageSize: 10,
+  form: null, detailId: 'A1002',
+  bid: { preset: 'normal', form: { ...LAB_PRESETS.normal.form }, result: null, running: false },
+  bidFilters: { req: '', ad: '', adv: '', slot: 'all', fb: 'all' },
+  bidPage: 1,
+  billFilters: { evt: '', ad: '', adv: '' },
+  billPage: 1,
+  drawer: null, modal: null, toasts: [],
+  paused: false, monitorAuto: false, monitorUpdated: '11:24:30', lagTick: 0,
+  parts: KAFKA_PARTS.map(p => ({ ...p }))
+};
+let TOAST_ID = 0, CHARTS = [], TICK = null;
+
+/* ================= 渲染骨架 ================= */
+function render() {
+  CHARTS.forEach(c => { try { c.dispose(); } catch (e) {} });
+  CHARTS = [];
+  const root = document.getElementById('root');
+  const prev = document.querySelector('.main');
+  const scrollTop = prev ? prev.scrollTop : 0;
+  if (!S.authed) { root.innerHTML = loginView(); return; }
+  root.innerHTML = `
+  <div class="app ${S.collapsed ? 'collapsed' : ''}">
+    ${sidebarHTML()}
+    <div class="main-wrap">
+      ${topbarHTML()}
+      <main class="main">${S.loading ? skeletonHTML() : pageHTML()}</main>
+    </div>
+  </div>`;
+  const cur = document.querySelector('.main');
+  if (cur && scrollTop) cur.scrollTop = scrollTop;
+  if (!S.loading) mountCharts();
+}
+
+function skeletonHTML() {
+  return `<div class="skeleton">
+    <div class="sk sk-head"></div>
+    <div class="sk-cards">${'<div class="sk-card"><div class="sk"></div><div class="sk big"></div></div>'.repeat(4)}</div>
+    <div class="sk-block"><div class="sk"></div></div>
+  </div>`;
+}
+
+function sidebarHTML() {
+  const items = [
+    { id: 'dashboard', label: '数据总览', icon: 'grid', route: 'dashboard' },
+    { group: '广告管理', items: [
+      { id: 'ads', label: '广告列表', route: 'ads', icon: 'megaphone' },
+      { id: 'ad-new', label: '新建广告', route: 'ad-form' }
+    ] },
+    { id: 'lab', label: '竞价实验室', icon: 'flask', route: 'bid-lab' },
+    { group: '数据中心', items: [
+      { id: 'bids', label: '竞价明细', route: 'bids' },
+      { id: 'billing', label: '计费流水', route: 'billing' }
+    ] },
+    { id: 'monitor', label: '系统监控', icon: 'activity', route: 'monitor' }
+  ];
+  const active = r => {
+    if (S.route === 'ad-form') {
+      const isCreate = S.form && S.form.mode === 'create';
+      return isCreate ? (r === 'ad-form' ? 'on' : '') : (r === 'ads' ? 'on' : '');
+    }
+    if (S.route === 'ad-detail') return r === 'ads' ? 'on' : '';
+    return S.route === r ? 'on' : '';
+  };
+  const item = (it, sub) => `<div class="nav-item ${sub ? 'sub' : ''} ${active(it.route)}" data-act="nav" data-to="${it.route}" title="${it.label}">
+      ${it.icon ? ico(it.icon) : ''}<span>${it.label}</span></div>`;
+
+  if (S.collapsed) {
+    return `<aside class="sidebar"><div class="brand"><div class="brand-mark">R</div><div class="txt"><div class="brand-name">RTB 平台</div><div class="brand-sub">BIDDING OPS</div></div></div>
+      <nav class="nav">
+        ${item({ label: '数据总览', icon: 'grid', route: 'dashboard' })}
+        ${item({ label: '广告列表', icon: 'megaphone', route: 'ads' })}
+        ${item({ label: '竞价实验室', icon: 'flask', route: 'bid-lab' })}
+        ${item({ label: '竞价明细', icon: 'database', route: 'bids' })}
+        ${item({ label: '系统监控', icon: 'activity', route: 'monitor' })}
+      </nav>
+      <div class="side-foot"><button class="btn ghost collapse-btn" data-act="toggle-sidebar" title="展开导航">${ico('menu')}<span>收起导航</span></button></div>
+    </aside>`;
+  }
+  return `<aside class="sidebar">
+    <div class="brand"><div class="brand-mark">R</div><div class="txt"><div class="brand-name">RTB 广告投放平台</div><div class="brand-sub">BIDDING OPS CONSOLE</div></div></div>
+    <nav class="nav">
+      ${items.map(it => {
+        if (it.group) {
+          return `<div class="nav-group"><div class="nav-label">${it.group}</div>
+            ${it.items.map(x => item(x, true)).join('')}</div>`;
+        }
+        return item(it);
+      }).join('')}
+    </nav>
+    <div class="side-foot">
+      <button class="btn ghost collapse-btn" data-act="toggle-sidebar">${ico('menu')}<span>收起导航</span></button>
+    </div>
+  </aside>`;
+}
+
+const CRUMBS = {
+  dashboard: ['数据总览'], ads: ['广告管理', '广告列表'], 'ad-form': ['广告管理', '新建广告'],
+  'ad-detail': ['广告管理', '广告详情'], 'bid-lab': ['竞价实验室'], bids: ['数据中心', '竞价明细'],
+  billing: ['数据中心', '计费流水'], monitor: ['系统监控']
+};
+
+function topbarHTML() {
+  const crumb = CRUMBS[S.route] || ['数据总览'];
+  const trail = crumb.map((c, i) => `<span class="${i === crumb.length - 1 ? 'cur' : ''}">${c}</span>`).join('<span class="sep">/</span>');
+  return `<header class="topbar">
+    <button class="iconbtn" data-act="toggle-sidebar" title="收起 / 展开导航">${ico('menu', 17)}</button>
+    <div class="crumb"><span>RTB 平台</span><span class="sep">/</span>${trail}</div>
+    <div class="top-right">
+      <div class="pop-wrap">
+        <button class="env-pill" data-act="env-menu"><span class="tagdev">DEV</span><span class="sep">·</span>本地演示 ${ico('chevron', 11)}</button>
+        ${S.envOpen ? envPopHTML() : ''}
+      </div>
+      <div class="conn ${S.mockFail ? 'bad' : ''}"><i></i>${S.mockFail ? '后端不可用' : '后端已连接'}</div>
+      <div class="tb-div"></div>
+      <div class="pop-wrap">
+        <div class="user" data-act="user-menu"><div class="avatar">管</div><span class="nm">管理员</span>${ico('chevron', 12)}</div>
+        ${S.userOpen ? `<div class="pop" style="width:196px">
+          <div class="pop-row"><div class="avatar" style="width:30px;height:30px;font-size:12px">管</div><div class="grow"><div class="tt">platform-admin</div><div class="ds">V1 平台管理员 · 全部数据权限</div></div></div>
+          <div class="pop-sep"></div>
+          <div class="pop-item red" data-act="logout">${ico('logout', 14)} 退出登录</div>
+        </div>` : ''}
+      </div>
+    </div>
+  </header>`;
+}
+
+function envPopHTML() {
+  return `<div class="pop">
+    <h5>演示控制 · 仅原型可用</h5>
+    <div class="pop-row"><div class="grow"><div class="tt">模拟接口失败</div><div class="ds">展示请求失败 / 重新加载状态</div></div>
+      <div class="switch ${S.mockFail ? 'on' : ''}" data-act="toggle-fail"></div></div>
+    <div class="pop-row"><div class="grow"><div class="tt">模拟空数据</div><div class="ds">展示列表与图表的空状态</div></div>
+      <div class="switch ${S.mockEmpty ? 'on' : ''}" data-act="toggle-empty"></div></div>
+    <div class="pop-sep"></div>
+    <div class="pop-item" data-act="reset-demo">${ico('refresh', 14)} 重置演示数据</div>
+  </div>`;
+}
+
+/* ================= 登录页 ================= */
+function loginView() {
+  return `<section class="login">
+    <div class="login-card">
+      <div class="brand-row"><div class="brand-mark">RTB</div><div><div class="brand-name">RTB 广告投放管理平台</div><div class="brand-sub">REAL-TIME BIDDING CONSOLE</div></div></div>
+      <h1>登录管理后台</h1>
+      <p class="lead">创建广告、发起实时竞价、观察曝光与消耗，一个完整的投放闭环演示。</p>
+      <div class="conn-line ${S.mockFail ? 'bad' : 'ok'}"><i></i>${S.mockFail ? '后端服务暂不可用 · 当前使用 Mock 登录' : '后端服务已连接 · super-bid-core :8080'}</div>
+      <form data-act="login-form">
+        <div class="field">
+          <span class="lbl">用户名</span>
+          <input class="inp" data-model="loginUser" value="${esc(S.loginUser)}" placeholder="请输入用户名" autocomplete="username">
+        </div>
+        <div class="field">
+          <span class="lbl">密码</span>
+          <input class="inp" type="password" data-model="loginPass" value="${esc(S.loginPass)}" placeholder="请输入密码" autocomplete="current-password">
+        </div>
+        ${S.loginErr ? `<div class="login-error">${esc(S.loginErr)}</div>` : ''}
+        <button type="button" class="btn primary login-submit" data-act="login">${S.loginLoading ? '<span class="spin"></span>登录中…' : '登录'}</button>
+      </form>
+      <div class="demo-box">演示账号 <code>admin</code> / <code>rtb-demo-2026</code></div>
+      <div class="login-foot">
+        <span>V1 · 单管理员角色</span>
+        <span class="links"><a data-act="quick" data-to="dashboard">数据总览</a><a data-act="quick" data-to="bid-lab">竞价实验室</a><a data-act="login-fail-toggle">接口异常演示</a></span>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ================= 数据总览 ================= */
+function dashData() {
+  const m = RANGE_META[S.range] || RANGE_META['24h'];
+  const req = BASE_REQ.map(v => v * m.mul);
+  const exp = BASE_EXP.map(v => v * m.mul);
+  const spend = BASE_SPEND.map(v => v * m.mul);
+  let labels;
+  if (S.range === '24h' || S.range === 'custom') labels = BASE_REQ.map((_, i) => `${pad(i)}:00`);
+  else if (S.range === '1h') labels = ['10:25', '10:30', '10:35', '10:40', '10:45', '10:50', '10:55', '11:00', '11:05', '11:10', '11:15', '11:20'];
+  else labels = ['11-20', '11-21', '11-22', '11-23', '11-24', '11-25', '11-26'];
+  let seriesReq, seriesExp, seriesSpend;
+  if (S.range === '7d') {
+    seriesReq = [162400, 158900, 171200, 168700, 176300, 183900, 191400].map(v => v * 1.12);
+    seriesExp = [112800, 110400, 118900, 117200, 122500, 127800, 133100].map(v => v * 1.12);
+    seriesSpend = [26100, 25400, 27400, 27000, 28300, 29600, 30800];
+  } else if (S.range === '1h') {
+    seriesReq = req.slice(12);
+    seriesExp = exp.slice(12);
+    seriesSpend = spend.slice(12);
+  } else {
+    seriesReq = req; seriesExp = exp; seriesSpend = spend;
+  }
+  const totalReq = seriesReq.reduce((a, b) => a + b, 0);
+  const totalExp = seriesExp.reduce((a, b) => a + b, 0);
+  const totalSpend = seriesSpend.reduce((a, b) => a + b, 0);
+  const fb = Math.round(totalReq * 0.0214);
+  const wins = Math.round(totalSpend / 3.84);
+  const lag = S.parts.reduce((a, p) => a + (p.latest - p.committed), 0);
+  return { m, labels, seriesReq, seriesExp, seriesSpend, totalReq, totalExp, totalSpend, fb, wins, lag };
+}
+
+function pageHTML() {
+  switch (S.route) {
+    case 'dashboard': return dashboardHTML();
+    case 'ads': return adsHTML();
+    case 'ad-form': return adFormHTML();
+    case 'ad-detail': return adDetailHTML();
+    case 'bid-lab': return labHTML();
+    case 'bids': return bidsHTML();
+    case 'billing': return billingHTML();
+    case 'monitor': return monitorHTML();
+    default: return dashboardHTML();
+  }
+}
+
+function shareRow(pct, txt) {
+  return `<div class="d">${txt}</div>`;
+}
+
+function dashboardHTML() {
+  if (S.mockFail) return pageHeadSimple('数据总览', '投放效果与系统运行状态') + errorState('GET /admin/dashboard/summary → 502 Bad Gateway', '上游服务 super-bid-core:8080 连接失败，页面数据未能加载。');
+  const d = dashData();
+  const metric = (k, v, u, extra) => `<div class="card metric">
+    <div class="k"><span>${k}</span></div>
+    <div class="v num">${v}${u ? `<span class="u">${u}</span>` : ''}</div>
+    ${extra || ''}
+  </div>`;
+  return `
+  <div class="page-head">
+    <div>
+      <h1>数据总览</h1>
+      <p class="desc">投放效果与系统运行状态 · 数据更新于 ${S.updatedAt}（Asia/Shanghai）${S.autoRefresh ? ' · 自动刷新 5s' : ''}</p>
+    </div>
+    <div class="tools">
+      <div class="seg">
+        ${['1h', '24h', '7d'].map(r => `<button class="${S.range === r ? 'on' : ''}" data-act="range" data-v="${r}">${RANGE_META[r].label}</button>`).join('')}
+        <button class="${S.range === 'custom' ? 'on' : ''}" data-act="custom-range">自定义</button>
+      </div>
+      <select class="inp" style="width:148px;height:34px" data-model="advFilter" data-act="adv-filter">
+        <option value="">全部广告主</option>
+        ${['5001', '5002', '5003', '5004', '5005', '5006'].map(a => `<option value="${a}" ${S.advFilter === a ? 'selected' : ''}>广告主 ${a}</option>`).join('')}
+      </select>
+      <button class="btn" data-act="refresh">${ico('refresh', 14)}刷新</button>
+      <span class="switch-row" data-act="toggle-auto"><span class="switch ${S.autoRefresh ? 'on' : ''}"></span>自动刷新</span>
+    </div>
+  </div>
+  <div class="metric-grid">
+    ${(S.mockEmpty
+      ? ['竞价请求量', '正常广告返回量', '兜底广告量', '曝光量', '总消耗', '平均成交价', '平均耗时 / P99', 'Kafka 总 Lag']
+          .map(k => metric(k, '—', '', `<div class="d"><span class="mut">当前时间范围无数据</span></div>`))
+      : [
+          metric('竞价请求量', fmtInt(d.totalReq), '次', `<div class="d"><span class="up">▲ ${d.m.delta}</span><span class="mut">环比上一周期</span></div>`),
+          metric('正常广告返回量', fmtInt(d.totalReq - d.fb), '次', shareRow(97.86, `<span class="mut">占请求量 97.86%</span>`)),
+          metric('兜底广告量', fmtInt(d.fb), '次', `<div class="d"><span class="warn">兜底率 2.14%</span><span class="mut">需关注候选覆盖</span></div>`),
+          metric('曝光量', fmtInt(d.totalExp), '次', shareRow((d.totalExp / d.totalReq) * 100, `<span class="mut">曝光率 ${((d.totalExp / d.totalReq) * 100).toFixed(1)}%</span>`)),
+          metric('总消耗', '¥' + d.totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }), '', `<div class="d"><span class="mut">日均预算使用 78.4%</span></div>`),
+          metric('平均成交价', '¥' + money(d.totalSpend / d.wins, 2), '', `<div class="d"><span class="mut">成交 ${fmtInt(d.wins)} 笔 · 二价计费</span></div>`),
+          metric('平均耗时 / P99', '8.6<span class="u">ms</span>', '', `<div class="d"><span class="mut">P99 41 ms · 竞价超时阈值 3 s</span></div>`),
+          metric('Kafka 总 Lag', fmtInt(d.lag), '条', `<div class="d"><span class="${S.paused ? 'warn' : 'mut'}">${S.paused ? '消费者已暂停，Lag 持续增长' : '3 个消费组 · 无堆积'}</span></div>`)
+        ]).join('')}
+  </div>
+
+  <div class="chart-row c2">
+    <div class="card">
+      <div class="card-h"><h3>请求量与曝光量趋势<span class="sub">按${d.m.unit}聚合</span></h3>
+        <span class="nt">${S.mockEmpty ? '无数据' : '单位：次'}</span></div>
+      <div class="card-b" style="padding:10px 12px 8px 4px">
+        ${S.mockEmpty ? emptyState('当前时间范围内没有请求数据', 196) : '<div class="chart" id="chart-trend"></div>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>正常返回与兜底占比</h3><span class="nt">按请求量</span></div>
+      <div class="card-b" style="padding:8px 14px">
+        ${S.mockEmpty ? emptyState('暂无占比数据', 196) : `
+        <div class="donut-wrap">
+          <div class="chart" id="chart-donut"></div>
+          <div class="legend-list">
+            <div class="ll-row"><span class="nm"><i style="background:#3e63dd"></i>正常广告返回</span><span class="vl num">97.86%</span></div>
+            <div class="ll-row"><span class="nm"><i style="background:#dde2ea"></i>兜底广告</span><span class="vl num">2.14%</span></div>
+            <div class="ll-row"><span class="nm mut">兜底量 / 请求量</span><span class="vl num">${fmtInt(d.fb)} 次</span></div>
+          </div>
+        </div>`}
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-row c3">
+    <div class="card">
+      <div class="card-h"><h3>消耗趋势</h3><span class="nt">单位：元</span></div>
+      <div class="card-b" style="padding:10px 12px 8px 4px">
+        ${S.mockEmpty ? emptyState('当前时间范围内没有消耗数据', 196) : '<div class="chart" id="chart-spend"></div>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>消耗 Top 10 广告</h3><span class="nt">按消耗金额</span></div>
+      <div class="card-b" style="padding:10px 12px 8px 4px">
+        ${S.mockEmpty ? emptyState('暂无广告消耗数据', 196) : '<div class="chart" id="chart-top"></div>'}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Kafka 消费组 Lag</h3><span class="nt">近 1 小时</span></div>
+      <div class="card-b" style="padding:10px 12px 8px 4px">
+        ${S.mockEmpty ? emptyState('暂无 Lag 数据', 196) : '<div class="chart" id="chart-lag"></div>'}
+      </div>
+    </div>
+  </div>`;
+}
+
+function emptyState(text, h) {
+  return `<div class="state-box empty" style="min-height:${h || 260}px;padding:24px">
+    <div class="ic">${ico('inbox', 19)}</div>
+    <h4>暂无数据</h4><p>${text || '调整筛选条件或时间范围后再试。'}</p>
+  </div>`;
+}
+function errorState(msg, desc) {
+  return `<div class="state-box error card" style="min-height:420px">
+    <div class="ic">${ico('alert', 19)}</div>
+    <h4>数据加载失败</h4>
+    <p>${desc || '请求后端接口失败，请检查服务状态后重试。'}</p>
+    <div class="state-code">${esc(msg)}</div>
+    <button class="btn" data-act="refresh">${ico('refresh', 14)}重新加载</button>
+    <span class="hint">已自动重试 1 次 · 超时阈值 10 s</span>
+  </div>`;
+}
+/* ================= 广告列表 ================= */
+function filteredAds() {
+  return S.ads.filter(a => {
+    const f = S.adFilters;
+    if (f.adv && !a.adv.includes(f.adv.trim())) return false;
+    if (f.title && !a.title.includes(f.title.trim())) return false;
+    if (f.status !== 'all' && a.status !== f.status) return false;
+    return true;
+  });
+}
+
+function adsHTML() {
+  if (S.mockFail) return pageHeadSimple('广告列表', '管理广告素材、出价、预算与投放状态') + errorState('GET /admin/ad → 502 Bad Gateway', '广告服务不可用，列表未能加载。');
+  const list = filteredAds();
+  const total = list.length;
+  const pages = Math.max(1, Math.ceil(total / S.adPageSize));
+  if (S.adPage > pages) S.adPage = pages;
+  const rows = list.slice((S.adPage - 1) * S.adPageSize, S.adPage * S.adPageSize);
+  const f = S.adFilters;
+  return `
+  <div class="page-head">
+    <div><h1>广告列表</h1><p class="desc">共 ${total} 条广告 · 服务端分页 · 每页 ${S.adPageSize} 条</p></div>
+    <div class="tools"><button class="btn primary" data-act="nav" data-to="ad-form">${ico('plus', 14)}新建广告</button></div>
+  </div>
+  <div class="card">
+    <div class="filter">
+      <div class="field"><span class="lbl">广告主 ID</span><input class="inp" data-model="adFilters.adv" value="${esc(f.adv)}" placeholder="如 5002"></div>
+      <div class="field wide"><span class="lbl">广告标题</span><input class="inp" data-model="adFilters.title" value="${esc(f.title)}" placeholder="输入标题关键词"></div>
+      <div class="field"><span class="lbl">状态</span>
+        <select class="inp" data-model="adFilters.status">
+          <option value="all" ${f.status === 'all' ? 'selected' : ''}>全部</option>
+          <option value="active" ${f.status === 'active' ? 'selected' : ''}>在投</option>
+          <option value="paused" ${f.status === 'paused' ? 'selected' : ''}>暂停</option>
+          <option value="exhausted" ${f.status === 'exhausted' ? 'selected' : ''}>预算耗尽</option>
+        </select>
+      </div>
+      <button class="btn primary" data-act="search-ads">${ico('search', 14)}查询</button>
+      <button class="btn" data-act="reset-ads">重置</button>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr>
+          <th style="width:92px">ID</th><th style="min-width:236px">广告标题</th><th style="width:96px">广告主 ID</th>
+          <th style="width:84px">行业类目</th><th style="width:88px">广告位</th><th style="width:92px">出价</th><th style="width:96px">日预算</th>
+          <th style="width:104px">当日余额</th><th style="width:104px">状态</th><th style="width:154px">更新时间</th><th style="width:196px">操作</th>
+        </tr></thead>
+        <tbody>
+        ${rows.length ? rows.map(a => {
+          const st = ST[a.status];
+          return `<tr>
+            <td><span class="mono" style="color:var(--ink-2)">${a.id}</span></td>
+            <td><span class="t-title" style="cursor:pointer" data-act="row-detail" data-id="${a.id}">${esc(a.title)}</span>
+              <div class="t-sub">${a.targets.length} 条定向 · CPM</div></td>
+            <td class="mono">${a.adv}</td>
+            <td>${CAT[a.cat] || a.cat}</td>
+            <td class="mono">${a.slot}</td>
+            <td class="num" style="color:var(--ink)">${money(a.bid, 4)}</td>
+            <td class="num">${money(a.budget)}</td>
+            <td class="num" style="color:${a.status === 'exhausted' ? 'var(--red)' : 'var(--ink-2)'}">${money(a.balance)}</td>
+            <td><span class="pill ${st.c}"><i></i>${st.t}</span></td>
+            <td class="num mut" style="font-size:12px">${a.updated}</td>
+            <td><div class="acts">
+              <button class="linkbtn" data-act="row-detail" data-id="${a.id}">详情</button>
+              <button class="linkbtn muted" data-act="row-edit" data-id="${a.id}">编辑</button>
+              ${a.status === 'exhausted'
+                ? `<button class="linkbtn" data-act="row-reset" data-id="${a.id}">重置预算</button>`
+                : `<button class="linkbtn ${a.status === 'active' ? 'muted' : ''}" data-act="row-toggle" data-id="${a.id}">${a.status === 'active' ? '下架' : '上架'}</button>`}
+              <button class="linkbtn danger" data-act="row-delete" data-id="${a.id}">删除</button>
+            </div></td>
+          </tr>`;
+        }).join('') : `<tr><td colspan="10">${emptyState('没有匹配的广告，试试调整筛选条件。', 220)}</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <span>共 ${total} 条 · 第 ${S.adPage} / ${pages} 页</span>
+      <div class="pgs">
+        <button class="pg" data-act="ad-page" data-v="${S.adPage - 1}" ${S.adPage <= 1 ? 'disabled' : ''}>上一页</button>
+        ${Array.from({ length: pages }, (_, i) => `<button class="pg ${S.adPage === i + 1 ? 'on' : ''}" data-act="ad-page" data-v="${i + 1}">${i + 1}</button>`).join('')}
+        <button class="pg" data-act="ad-page" data-v="${S.adPage + 1}" ${S.adPage >= pages ? 'disabled' : ''}>下一页</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pageHeadSimple(title, desc) {
+  return `<div class="page-head"><div><h1>${title}</h1><p class="desc">${desc || ''}</p></div></div>`;
+}
+
+/* ================= 新建 / 编辑广告 ================= */
+function defaultForm() {
+  return {
+    mode: 'create', id: null, adv: '', title: '', url: '', cat: 'travel', bid: '', budget: '',
+    status: 'active', targets: [{ dim: '1', val: '' }], errors: {}, dirty: false, saving: false
+  };
+}
+function formFromAd(ad) {
+  return {
+    mode: 'edit', id: ad.id, adv: ad.adv, title: ad.title, url: ad.url, cat: ad.cat,
+    bid: money(ad.bid, 4), budget: money(ad.budget), status: ad.status === 'exhausted' ? 'paused' : ad.status,
+    targets: ad.targets.map(t => ({ ...t })), errors: {}, dirty: false, saving: false
+  };
+}
+
+function adFormHTML() {
+  const F = S.form || defaultForm();
+  const editing = F.mode === 'edit';
+  const err = k => F.errors[k] ? `<span class="err-msg">${F.errors[k]}</span>` : '';
+  const bad = k => F.errors[k] ? 'invalid' : '';
+  const urlOk = /^https?:\/\//i.test(F.url);
+  return `
+  <div class="page-head">
+    <div><h1>${editing ? '编辑广告' : '新建广告'}</h1>
+      <p class="desc">${editing ? `广告 ID ${F.id} · 编辑时广告主不可修改` : '配置基础信息与定向条件，保存后进入广告详情页'}</p></div>
+    <div class="tools"><button class="btn" data-act="nav" data-to="ads">返回列表</button></div>
+  </div>
+  <div class="two-col">
+    <div class="card">
+      <div class="form-sec">
+        <div class="sec-h"><h3>基础信息</h3><span class="note">带 <span style="color:var(--red)">*</span> 为必填</span></div>
+        <div class="grid2">
+          <div class="field">
+            <span class="lbl">广告主 ID <span class="req">*</span></span>
+            <input class="inp ${bad('adv')}" data-model="form.adv" value="${esc(F.adv)}" placeholder="正整数，如 5002" ${editing ? 'disabled' : ''}>
+            ${err('adv') || (editing ? '<span class="hint">编辑模式下不可修改广告主</span>' : '')}
+          </div>
+          <div class="field">
+            <span class="lbl">行业类目 <span class="req">*</span></span>
+            <select class="inp ${bad('cat')}" data-model="form.cat">
+              ${Object.keys(CAT).map(k => `<option value="${k}" ${F.cat === k ? 'selected' : ''}>${CAT[k]}（${k}）</option>`).join('')}
+            </select>
+            ${err('cat') || '<span class="hint">1～32 字符，对应后端 categoryCode</span>'}
+          </div>
+          <div class="field full">
+            <span class="lbl">广告标题 <span class="req">*</span></span>
+            <input class="inp ${bad('title')}" data-model="form.title" value="${esc(F.title)}" placeholder="1～128 字符，如「极光手机 · 影像旗舰预售」" maxlength="128">
+            ${err('title') || `<span class="hint">${esc(F.title).length} / 128</span>`}
+          </div>
+          <div class="field full">
+            <span class="lbl">素材 URL <span class="req">*</span></span>
+            <input class="inp ${bad('url')}" data-model="form.url" value="${esc(F.url)}" placeholder="https://cdn.example.com/creative/xxx.jpg">
+            ${err('url') || '<span class="hint">1～255 字符 · 图片加载失败时详情与预览会显示失败状态</span>'}
+          </div>
+          <div class="field">
+            <span class="lbl">单次出价 <span class="req">*</span></span>
+            <div class="input-unit"><input class="inp ${bad('bid')}" data-model="form.bid" value="${esc(F.bid)}" placeholder="0.0000" inputmode="decimal"><span class="unit">元</span></div>
+            ${err('bid') || '<span class="hint">大于 0，最多 4 位小数（CPM）</span>'}
+          </div>
+          <div class="field">
+            <span class="lbl">日预算 <span class="req">*</span></span>
+            <div class="input-unit"><input class="inp ${bad('budget')}" data-model="form.budget" value="${esc(F.budget)}" placeholder="0.00" inputmode="decimal"><span class="unit">元</span></div>
+            ${err('budget') || '<span class="hint">不小于 1 元，最多 2 位小数</span>'}
+          </div>
+          <div class="field">
+            <span class="lbl">初始状态</span>
+            <div class="radio-row">
+              <span class="radio ${F.status === 'active' ? 'on' : ''}" data-act="form-status" data-v="active"><span class="dot"></span>在投</span>
+              <span class="radio ${F.status === 'paused' ? 'on' : ''}" data-act="form-status" data-v="paused"><span class="dot"></span>暂停</span>
+            </div>
+            <span class="hint">默认在投；预算耗尽状态需通过重置预算恢复</span>
+          </div>
+          <div class="field">
+            <span class="lbl">投放广告位</span>
+            <div class="radio-row"><span class="tag">slot-01<b>信息流</b></span><span class="tag">slot-02<b>开屏</b></span><span class="tag">slot-03<b>详情页</b></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-sec">
+        <div class="sec-h"><h3>定向条件</h3><span class="note">新建至少配置 1 条 · 维度与取值不可重复</span></div>
+        ${F.targets.map((t, i) => `
+          <div class="target-row">
+            <select class="inp" data-model="form.targets.${i}.dim">
+              ${Object.keys(DIMS).map(k => `<option value="${k}" ${t.dim === k ? 'selected' : ''}>${k} · ${DIMS[k]}</option>`).join('')}
+            </select>
+            <div>
+              <input class="inp ${bad('t' + i)}" data-model="form.targets.${i}.val" value="${esc(t.val)}" placeholder="${DIM_PH[t.dim]}">
+              ${err('t' + i)}
+            </div>
+            <button class="del-row" data-act="del-target" data-v="${i}" title="${F.targets.length <= 1 ? '至少保留一条定向条件' : '删除该条定向'}" ${F.targets.length <= 1 ? 'disabled style="opacity:.35;cursor:not-allowed"' : ''}>${ico('x', 15)}</button>
+          </div>`).join('')}
+        <button class="btn sm add-row" data-act="add-target">${ico('plus', 13)}添加定向条件</button>
+        ${F.errors.targets ? `<div class="err-msg" style="margin-top:6px">${F.errors.targets}</div>` : ''}
+        ${editing ? '<div class="hint" style="margin-top:10px">编辑时未改动的定向条件可不提交 targets；若清空全部定向，需二次确认。</div>' : ''}
+      </div>
+
+      <div class="form-foot">
+        <button class="btn" data-act="cancel-form">取消</button>
+        <button class="btn primary" data-act="save-ad" ${F.saving ? 'disabled' : ''}>${F.saving ? '<span class="spin"></span>保存中…' : '保存广告'}</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;position:sticky;top:0">
+      <div class="card">
+        <div class="card-h"><h3>素材预览</h3><span class="nt">16 : 9</span></div>
+        <div class="card-b">
+          <div class="preview-box">
+            <span class="corner">CREATIVE</span>
+            <div class="ph">${urlOk ? '素材预览将在保存后由 CDN 加载<br>当前为占位区域' : '尚未填写有效的素材 URL<br>支持 jpg / png / webp'}</div>
+          </div>
+          <div class="hint" style="margin-top:9px;word-break:break-all">${F.url ? esc(F.url) : '素材 URL 为空'}</div>
+          ${F.url && !urlOk ? `<div class="err-msg" style="margin-top:6px">预览失败：URL 需以 http(s):// 开头</div>` : ''}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>填写提示</h3></div>
+        <div class="card-b">
+          <ul class="tips">
+            <li>出价最多 4 位小数，日预算最多 2 位小数，金额按字符串提交。</li>
+            <li>定向维度支持地域、年龄段、性别、兴趣、操作系统、设备。</li>
+            <li>保存成功后自动跳转广告详情页；离开未保存页面会提示。</li>
+            <li>新建广告保存时按钮置灰，防止重复提交。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 广告详情 ================= */
+function adDetailHTML() {
+  const ad = S.ads.find(a => a.id === S.detailId);
+  if (!ad) return pageHeadSimple('广告详情', '') + errorState('广告不存在或已被删除', '请返回广告列表重新选择。');
+  if (S.mockFail) return pageHeadSimple('广告详情', `广告 ID ${ad.id}`) + errorState(`GET /admin/ad/${ad.id} → 503 Service Unavailable`, '广告详情读取失败，请稍后重试。');
+  const st = ST[ad.status];
+  const used = Math.max(0, ad.budget - ad.balance);
+  const pct = Math.min(100, (used / ad.budget) * 100);
+  const hasData = ad.spend > 0;
+  const requests = hasData ? 12480 - (parseInt(ad.id.slice(-2), 10) % 6) * 620 : 0;
+  const exposure = Math.round(requests * 0.69);
+  const spend = money(used, 2);
+  const logs = BID_LOG.filter(b => b.ad === ad.id).slice(0, 4);
+  const recent = (logs.length ? logs : []).map(b => `<tr>
+      <td><span class="mono" style="font-size:11.5px">${b.req}</span></td>
+      <td>${b.region}</td><td class="num">${b.price ? '¥' + money(b.price) : '—'}</td>
+      <td>${b.fb ? '<span class="pill amber"><i></i>兜底</span>' : '<span class="pill green"><i></i>正常</span>'}</td>
+      <td class="num">${b.totalMs} ms</td><td class="num mut" style="font-size:12px">${b.time}</td>
+    </tr>`).join('') || '<tr><td colspan="6" style="padding:30px;text-align:center;color:var(--ink-3)">该广告今天还没有竞价记录</td></tr>';
+
+  return `
+  <div class="page-head">
+    <div>
+      <div class="head-line"><h1>${esc(ad.title)}</h1><span class="pill ${st.c}"><i></i>${st.t}</span></div>
+      <p class="desc">广告 ID <span class="mono" style="color:var(--ink-2)">${ad.id}</span> · 广告主 ${ad.adv} · 最近更新 ${ad.updated}</p>
+    </div>
+    <div class="tools">
+      <button class="btn" data-act="nav" data-to="ads">返回列表</button>
+      <button class="btn" data-act="detail-edit" data-id="${ad.id}">${ico('edit', 14)}编辑</button>
+      ${ad.status === 'exhausted'
+        ? `<button class="btn primary" data-act="row-reset" data-id="${ad.id}">重置预算</button>`
+        : `<button class="btn" data-act="row-toggle" data-id="${ad.id}">${ad.status === 'active' ? '下架' : '上架'}</button>`}
+    </div>
+  </div>
+  <div class="detail-grid">
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      <div class="card">
+        <div class="card-h"><h3>基础信息</h3><span class="nt">广告 ID ${ad.id}</span></div>
+        <div class="card-b">
+          <div class="dl">
+            <div class="dl-item"><div class="k">广告标题</div><div class="v">${esc(ad.title)}</div></div>
+            <div class="dl-item"><div class="k">行业类目</div><div class="v">${CAT[ad.cat]} <span class="mono" style="color:var(--ink-3)">${ad.cat}</span></div></div>
+            <div class="dl-item"><div class="k">广告主 ID</div><div class="v mono">${ad.adv}</div></div>
+            <div class="dl-item"><div class="k">单次出价</div><div class="v num">¥ ${money(ad.bid, 4)} <span class="small mut">CPM</span></div></div>
+            <div class="dl-item"><div class="k">广告位</div><div class="v mono">${ad.slot}</div></div>
+            <div class="dl-item"><div class="k">状态</div><div class="v"><span class="pill ${st.c}"><i></i>${st.t}</span></div></div>
+            <div class="dl-item"><div class="k">计费模式</div><div class="v">CPM · 二价计费</div></div>
+            <div class="dl-item"><div class="k">素材格式</div><div class="v">${(ad.url.split('.').pop() || '').toUpperCase() || '—'} <span class="small mut">图片素材</span></div></div>
+            <div class="dl-item" style="grid-column:1/-1"><div class="k">素材 URL</div>
+              <div class="v"><span class="mono">${esc(ad.url)}</span>
+                <div class="preview-box" style="max-width:262px;margin-top:8px"><span class="corner">CREATIVE</span><div class="ph">原型不加载外部图片<br><span style="color:var(--amber)">素材预览失败状态</span></div></div>
+              </div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>定向条件</h3><span class="nt">${ad.targets.length} 条</span></div>
+        <div class="card-b" style="display:flex;gap:8px;flex-wrap:wrap">
+          ${ad.targets.map(t => `<span class="tag">${DIMS[t.dim]}<b>${esc(t.val)}</b></span>`).join('')}
+          ${ad.targets.length ? '' : '<span class="mut small">未配置定向条件</span>'}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><h3>最近竞价明细</h3><span class="nt">${logs.length} 条 · <a class="linkbtn" data-act="nav" data-to="bids">查看全部</a></span></div>
+        <div class="tbl-wrap"><table class="tbl dense">
+          <thead><tr><th>请求 ID</th><th style="width:90px">地域</th><th style="width:88px">成交价</th><th style="width:88px">类型</th><th style="width:84px">总耗时</th><th style="width:150px">发生时间</th></tr></thead>
+          <tbody>${recent}</tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card">
+        <div class="card-h"><h3>预算</h3><span class="nt">预算日期 2026-11-26</span></div>
+        <div class="card-b">
+          <div class="budget-big"><span class="b">${money(ad.balance)}</span><span class="u">元可用余额</span></div>
+          <div class="progress ${ad.status === 'exhausted' ? 'red' : pct > 80 ? 'amber' : ''}"><span style="width:${pct}%"></span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3)">
+            <span>已消耗 ¥${spend}</span><span>日预算 ¥${money(ad.budget)}</span>
+          </div>
+          <div class="divider" style="margin:14px 0"></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-2)">
+            <span>余额来源</span><span class="mono" style="color:var(--ink-3)">Redis · ad:budget:${ad.id}</span>
+          </div>
+          <button class="btn" style="width:100%;margin-top:14px" data-act="row-reset" data-id="${ad.id}">${ico('refresh', 14)}重置当日预算</button>
+          <div class="hint" style="margin-top:8px;text-align:center">重置后余额恢复为日预算，广告状态回到「在投」</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>今日效果</h3><span class="nt">2026-11-26 00:00 起</span></div>
+        <div class="card-b" style="padding:0">
+          <div class="mini-metrics" style="border:0;border-radius:0">
+            <div class="m"><div class="k">请求 / 曝光</div><div class="v num">${fmtInt(requests)}<span class="u">/ ${fmtInt(exposure)}</span></div></div>
+            <div class="m"><div class="k">消耗</div><div class="v num">¥${spend}</div></div>
+            <div class="m"><div class="k">平均成交价</div><div class="v num">¥${hasData ? money(ad.bid * 0.76) : '0.00'}</div></div>
+            <div class="m"><div class="k">胜出率</div><div class="v num">${hasData ? (38 + (ad.bid % 1) * 20).toFixed(1) : '0.0'}<span class="u">%</span></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>运行信息</h3></div>
+        <div class="card-b" style="font-size:12px;color:var(--ink-2);display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;justify-content:space-between"><span class="mut">创建时间</span><span class="mono">${ad.created || '2026-11-12 14:20:05'}</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">最近竞价</span><span class="mono">${hasData ? '2026-11-26 11:24:31' : '—'}</span></div>
+          <div style="display:flex;justify-content:space-between"><span class="mut">事件写入</span><span>Kafka · rtb-bid-event</span></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+/* ================= 竞价实验室 ================= */
+function labHTML() {
+  const f = S.bid.form;
+  const R = S.bid.result;
+  return `
+  <div class="page-head">
+    <div><h1>竞价实验室</h1><p class="desc">构造一次流量请求，观察实时竞价从参数校验到结果返回的完整过程</p></div>
+    <div class="tools"><span class="nt">${ico('info', 13)} POST /bid · 超时 3s · 同步返回</span></div>
+  </div>
+  <div class="lab-grid">
+    <div class="card">
+      <div class="card-h"><h3>请求参数</h3><span class="nt">模拟广告位流量</span></div>
+      <div class="card-b" style="padding:14px 16px 16px">
+        <div class="preset-row" style="margin-bottom:15px">
+          ${Object.keys(LAB_PRESETS).map(k => `<button class="preset ${S.bid.preset === k ? 'on' : ''}" data-act="preset" data-v="${k}">${LAB_PRESETS[k].label}</button>`).join('')}
+        </div>
+        <div class="lab-form">
+          <div class="field"><span class="lbl">广告位编码 slotCode <span class="req">*</span></span>
+            <input class="inp ${f.slot ? '' : 'invalid'}" data-model="bid.form.slot" value="${esc(f.slot)}" placeholder="slot-01"></div>
+          <div class="field"><span class="lbl">地域 region <span class="req">*</span></span>
+            <input class="inp" data-model="bid.form.region" value="${esc(f.region)}" placeholder="如 110000">
+            <span class="hint">GB/T 2260 行政区划编码</span></div>
+          <div class="row2">
+            <div class="field"><span class="lbl">年龄 age</span><input class="inp" data-model="bid.form.age" value="${esc(f.age)}" placeholder="0～120"></div>
+            <div class="field"><span class="lbl">年龄段 ageBucket</span><input class="inp" data-model="bid.form.bucket" value="${esc(f.bucket || '')}" placeholder="如 25-34"></div>
+          </div>
+          <div class="field"><span class="lbl">性别 gender</span>
+            <select class="inp" data-model="bid.form.gender">
+              <option value="" ${f.gender === '' ? 'selected' : ''}>不限定</option>
+              <option value="0" ${f.gender === '0' ? 'selected' : ''}>0 · 未知</option>
+              <option value="1" ${f.gender === '1' ? 'selected' : ''}>1 · 男</option>
+              <option value="2" ${f.gender === '2' ? 'selected' : ''}>2 · 女</option>
+            </select></div>
+          <div class="field"><span class="lbl">兴趣 interests</span><input class="inp" data-model="bid.form.interests" value="${esc(f.interests)}" placeholder="逗号分隔，如 数码,旅行"></div>
+          <div class="field"><span class="lbl">类目 categoryCode</span><input class="inp" data-model="bid.form.category" value="${esc(f.category)}" placeholder="如 travel / mobile"></div>
+          <button class="btn primary" style="width:100%;height:38px;margin-top:2px" data-act="run-bid" ${S.bid.running ? 'disabled' : ''}>
+            ${S.bid.running ? '<span class="spin"></span>请求中…' : ico('bolt', 14) + '发起竞价'}
+          </button>
+          <span class="hint" style="text-align:center">内部会依次经过 MySQL 检索 → Redis 扣减 → Kafka 事件发布</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+      ${R ? resultHTML(R) : `
+      <div class="card">
+        <div class="card-h"><h3>竞价结果</h3><span class="nt">等待请求</span></div>
+        <div class="state-box empty" style="min-height:620px">
+          <div class="ic">${ico('flask', 19)}</div>
+          <h4>填写左侧参数并发起竞价</h4>
+          <p>结果将展示请求 ID、是否兜底、胜出广告与实际成交价。<br>可直接使用上方三组内置示例：正常命中、无候选走兜底、预算不足顺延。</p>
+          <span class="hint" style="margin-top:4px">V1 仅展示后端响应中真实返回的字段</span>
+        </div>
+      </div>`}
+    </div>
+  </div>`;
+}
+
+function resultHTML(R) {
+  const win = R.winner;
+  return `
+  <div class="card">
+    <div class="result-top">
+      <span class="lbl" style="font-size:11.5px;color:var(--ink-3)">请求 ID</span>
+      <span class="req-id">${R.reqId}<button class="copybtn" data-act="copy" data-v="${R.reqId}" title="复制">${ico('copy', 13)}</button></span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        ${R.hasAd ? '<span class="pill green"><i></i>有广告返回</span>' : '<span class="pill red"><i></i>无广告</span>'}
+        ${R.fallback ? '<span class="pill amber"><i></i>兜底广告</span>' : '<span class="pill blue"><i></i>正常胜出</span>'}
+        <span class="nt">wallMs <b class="mono" style="color:var(--ink);font-weight:600">${R.wallMs}</b></span>
+      </div>
+    </div>
+    <div class="steps">
+      ${[
+        ['请求参数校验', `slotCode / region 校验通过，age ${S.bid.form.age || '—'}，gender ${S.bid.form.gender || '未知'}`],
+        ['MySQL 候选检索与定向过滤', `召回 ${R.candidates} 条候选，定向匹配 ${R.matched} 条`],
+        ['Redis 预算扣减与二价计算', R.fallback ? '兜底位不参与计费，跳过扣减' : `成交价取自次高价 + 0.01，写入计费事件 ${win.price}`],
+        ['Kafka 事件发布与结果返回', R.fallback ? '发布兜底曝光事件（不计费）' : '发布竞价事件至 rtb-bid-event']
+      ].map((s, i) => `<div class="step">
+        <span class="line"></span>
+        <div class="hd"><span class="n">${ico('check', 11)}</span><span class="tt">${i + 1}. ${s[0]}</span></div>
+        <div class="ds">${s[1]}</div>
+      </div>`).join('')}
+    </div>
+    <div class="stat-strip">
+      <div class="s"><div class="k">候选数量</div><div class="v num">${R.candidates}</div></div>
+      <div class="s"><div class="k">定向匹配数量</div><div class="v num">${R.matched}</div></div>
+      <div class="s"><div class="k">计费模式</div><div class="v" style="font-size:13px">${R.billing}</div></div>
+      <div class="s"><div class="k">接口墙钟耗时</div><div class="v num">${R.wallMs} <span style="font-size:11px;color:var(--ink-3)">ms</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>胜出广告</h3><span class="nt">Top 候选中的有效最高出价</span></div>
+    <div class="winner ${R.fallback ? 'fb' : ''}">
+      <div>
+        <div class="win-title">
+          <h3>${esc(win.title)}</h3>
+          ${R.fallback ? '<span class="pill amber"><i></i>兜底广告</span>' : '<span class="pill green"><i></i>胜出</span>'}
+        </div>
+        <div class="win-meta">
+          <span>广告 ID <b class="mono">${win.id}</b></span>
+          <span>广告主 <b class="mono">${win.adv}</b></span>
+          <span>原始出价 <b>¥ ${win.bid}</b></span>
+          <span>广告位 <b class="mono">${esc(S.bid.form.slot || 'slot-01')}</b></span>
+        </div>
+      </div>
+      <div class="price-box">
+        <div class="k">实际成交价</div>
+        <div class="p num"><span class="c">¥</span>${win.price}</div>
+        <div class="b">${R.fallback ? '兜底不计费' : '二价计费 · 次高价 + 0.01'}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-h"><h3>候选广告</h3><span class="nt">按出价降序 · 胜出者高亮</span></div>
+    <div class="tbl-wrap"><table class="tbl dense">
+      <thead><tr><th style="width:44px">#</th><th style="width:92px">广告 ID</th><th>标题</th><th style="width:88px">广告主</th>
+        <th style="width:100px">出价</th><th style="width:92px">定向</th><th style="width:88px">预算</th><th>说明</th></tr></thead>
+      <tbody>
+        ${R.rows.map((r, i) => `<tr class="${r.win ? 'sel' : ''}">
+          <td class="mut num">${i + 1}</td>
+          <td class="mono">${r.id}</td>
+          <td class="${r.win ? 't-strong' : ''}">${esc(r.title)} ${r.win ? '<span class="pill green" style="margin-left:6px"><i></i>胜出</span>' : ''}</td>
+          <td class="mono">${r.adv}</td>
+          <td class="num">${r.bid}</td>
+          <td>${r.match ? '<span class="pill green"><i></i>匹配</span>' : '<span class="pill gray"><i></i>不匹配</span>'}</td>
+          <td>${r.budget === '耗尽' ? '<span class="pill red"><i></i>耗尽</span>' : `<span class="mut">${r.budget}</span>`}</td>
+          <td class="mut">${r.note}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div>`;
+}
+
+/* ================= 竞价明细 ================= */
+function bidsHTML() {
+  if (S.mockFail) return pageHeadSimple('竞价明细', '逐条竞价请求的候选、成交价与耗时') + errorState('GET /admin/bid-log → 504 Gateway Timeout', '竞价明细查询超时（10s），请重新加载。');
+  const f = S.bidFilters;
+  const list = BID_LOG.filter(b => {
+    if (f.req && !b.req.toLowerCase().includes(f.req.trim().toLowerCase())) return false;
+    if (f.ad && !b.ad.toLowerCase().includes(f.ad.trim().toLowerCase())) return false;
+    if (f.adv && b.ad !== 'FB-001') { const ad = S.ads.find(a => a.id === b.ad); if (!ad || !ad.adv.includes(f.adv.trim())) return false; }
+    if (f.slot !== 'all' && f.slot !== 'slot-01') return false;
+    if (f.fb === 'yes' && !b.fb) return false;
+    if (f.fb === 'no' && b.fb) return false;
+    return true;
+  });
+  const total = list.length;
+  const pages = Math.max(1, Math.ceil(total / 10));
+  if (S.bidPage > pages) S.bidPage = pages;
+  const rows = list.slice((S.bidPage - 1) * 10, S.bidPage * 10);
+  return `
+  <div class="page-head">
+    <div><h1>竞价明细</h1><p class="desc">记录每一次竞价请求的候选数量、成交价与各阶段耗时 · 点击行查看完整请求</p></div>
+    <div class="tools"><span class="nt">共 ${total} 条 · 每页 10 条</span></div>
+  </div>
+  <div class="card">
+    <div class="filter">
+      <div class="field"><span class="lbl">时间范围</span><select class="inp"><option>最近 1 小时</option><option selected>最近 24 小时</option><option>最近 7 天</option></select></div>
+      <div class="field wide"><span class="lbl">请求 ID</span><input class="inp" data-model="bidFilters.req" value="${esc(f.req)}" placeholder="RTB-20261126-..."></div>
+      <div class="field"><span class="lbl">广告 ID</span><input class="inp" data-model="bidFilters.ad" value="${esc(f.ad)}" placeholder="如 A1002"></div>
+      <div class="field"><span class="lbl">广告主 ID</span><input class="inp" data-model="bidFilters.adv" value="${esc(f.adv)}" placeholder="如 5002"></div>
+      <div class="field"><span class="lbl">广告位</span><select class="inp" data-model="bidFilters.slot"><option value="all">全部</option><option value="slot-01">slot-01</option></select></div>
+      <div class="field"><span class="lbl">是否兜底</span><select class="inp" data-model="bidFilters.fb">
+        <option value="all" ${f.fb === 'all' ? 'selected' : ''}>全部</option>
+        <option value="no" ${f.fb === 'no' ? 'selected' : ''}>正常返回</option>
+        <option value="yes" ${f.fb === 'yes' ? 'selected' : ''}>兜底广告</option></select></div>
+      <button class="btn primary" data-act="search-bids">${ico('search', 14)}查询</button>
+      <button class="btn" data-act="reset-bids">重置</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl tbl-click" style="table-layout:fixed">
+      <thead><tr><th style="width:26%">请求 ID</th><th style="width:7%">广告 ID</th><th style="width:7%">地域</th>
+        <th style="width:6%">候选数</th><th style="width:7%">成交价</th><th style="width:8%">是否兜底</th>
+        <th style="width:10%">候选检索耗时</th><th style="width:9%">计费耗时</th><th style="width:7%">总耗时</th><th style="width:13%">发生时间</th></tr></thead>
+      <tbody>
+      ${rows.length ? rows.map(b => `<tr data-act="open-bid" data-req="${b.req}">
+        <td><span class="mono" style="color:var(--ink)">${b.req}</span></td>
+        <td><span class="mono">${b.ad}</span></td>
+        <td class="mono">${b.region}</td>
+        <td class="num">${b.cand}</td>
+        <td class="num" style="color:${b.price ? 'var(--ink)' : 'var(--ink-3)'}">${b.price ? '¥' + money(b.price) : '—'}</td>
+        <td>${b.fb ? '<span class="pill amber"><i></i>兜底</span>' : '<span class="pill green"><i></i>正常</span>'}</td>
+        <td class="num mut">${b.matchMs} ms</td><td class="num mut">${b.billMs} ms</td>
+        <td class="num">${b.totalMs} ms</td>
+        <td class="num mut" style="font-size:12px">${b.time}</td>
+      </tr>`).join('') : `<tr><td colspan="10">${emptyState('没有符合条件的竞价记录', 240)}</td></tr>`}
+      </tbody>
+    </table></div>
+    <div class="pager">
+      <span>共 ${total} 条 · 第 ${S.bidPage} / ${pages} 页</span>
+      <div class="pgs">
+        <button class="pg" data-act="bid-page" data-v="${S.bidPage - 1}" ${S.bidPage <= 1 ? 'disabled' : ''}>上一页</button>
+        ${Array.from({ length: pages }, (_, i) => `<button class="pg ${S.bidPage === i + 1 ? 'on' : ''}" data-act="bid-page" data-v="${i + 1}">${i + 1}</button>`).join('')}
+        <button class="pg" data-act="bid-page" data-v="${S.bidPage + 1}" ${S.bidPage >= pages ? 'disabled' : ''}>下一页</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 计费流水 ================= */
+function billingHTML() {
+  if (S.mockFail) return pageHeadSimple('计费流水', '竞价成交后写入的计费事件') + errorState('GET /admin/billing → 500 Internal Server Error', '计费流水读取失败，请稍后重试。');
+  const f = S.billFilters;
+  const list = BILLING.filter(b => {
+    if (f.evt && !b.evt.includes(f.evt.trim())) return false;
+    if (f.ad && !b.ad.toLowerCase().includes(f.ad.trim().toLowerCase())) return false;
+    if (f.adv && !b.adv.includes(f.adv.trim())) return false;
+    return true;
+  });
+  const total = list.length;
+  const pages = Math.max(1, Math.ceil(total / 10));
+  if (S.billPage > pages) S.billPage = pages;
+  const rows = list.slice((S.billPage - 1) * 10, S.billPage * 10);
+  const sum = list.reduce((a, b) => a + b.price, 0);
+  return `
+  <div class="page-head">
+    <div><h1>计费流水</h1><p class="desc">成交价以事件形式写入 Kafka 后落库 · V1 只读，不允许手工修改与删除</p></div>
+    <div class="tools"><span class="tag">只读数据 · 合计<b>¥ ${money(sum)}</b></span></div>
+  </div>
+  <div class="card">
+    <div class="filter">
+      <div class="field"><span class="lbl">时间范围</span><select class="inp"><option>最近 1 小时</option><option selected>最近 24 小时</option><option>最近 7 天</option></select></div>
+      <div class="field wide"><span class="lbl">事件 ID</span><input class="inp" data-model="billFilters.evt" value="${esc(f.evt)}" placeholder="evt-..."></div>
+      <div class="field"><span class="lbl">广告 ID</span><input class="inp" data-model="billFilters.ad" value="${esc(f.ad)}" placeholder="如 A1002"></div>
+      <div class="field"><span class="lbl">广告主 ID</span><input class="inp" data-model="billFilters.adv" value="${esc(f.adv)}" placeholder="如 5002"></div>
+      <button class="btn primary" data-act="search-bill">${ico('search', 14)}查询</button>
+      <button class="btn" data-act="reset-bill">重置</button>
+    </div>
+    <div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th style="width:206px">事件 ID</th><th style="width:214px">竞价请求 ID</th><th style="width:100px">广告 ID</th>
+        <th style="width:104px">广告主 ID</th><th style="width:112px">成交价</th><th style="width:140px">计费模式</th>
+        <th style="width:172px">事件时间</th><th style="width:176px">消费状态</th></tr></thead>
+      <tbody>
+      ${rows.length ? rows.map(b => {
+        const src = BID_LOG.find(x => x.req === (b.req || '') ) || BID_LOG.find(x => x.ad === b.ad && money(x.price) === money(b.price));
+        return `<tr>
+        <td><span class="mono" style="color:var(--ink)">${b.evt}</span></td>
+        <td><span class="mono mut">${src ? src.req : 'RTB-20261126-…'}</span></td>
+        <td class="mono">${b.ad}</td><td class="mono">${b.adv}</td>
+        <td class="num" style="color:var(--ink);font-weight:500">¥ ${money(b.price)}</td>
+        <td class="mut">二价 CPM</td>
+        <td class="num mut" style="font-size:12px">${b.time}</td>
+        <td><span class="pill green"><i></i>billing-recon 已提交</span></td>
+      </tr>`;}).join('') : `<tr><td colspan="8">${emptyState('没有符合条件的计费记录', 240)}</td></tr>`}
+      </tbody>
+    </table></div>
+    <div class="pager">
+      <span>共 ${total} 条 · 第 ${S.billPage} / ${pages} 页</span>
+      <div class="pgs">
+        <button class="pg" data-act="bill-page" data-v="${S.billPage - 1}" ${S.billPage <= 1 ? 'disabled' : ''}>上一页</button>
+        ${Array.from({ length: pages }, (_, i) => `<button class="pg ${S.billPage === i + 1 ? 'on' : ''}" data-act="bill-page" data-v="${i + 1}">${i + 1}</button>`).join('')}
+        <button class="pg" data-act="bill-page" data-v="${S.billPage + 1}" ${S.billPage >= pages ? 'disabled' : ''}>下一页</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ================= 系统监控 ================= */
+function groupLag(g) {
+  return S.parts.filter(p => p.g === g).reduce((a, p) => a + (p.latest - p.committed), 0);
+}
+const SPARK = {
+  'hourly-preagg': [2600, 2890, 3120, 3010, 3340, 3680, 3510, 3820, 3960, 4080, 4120],
+  'billing-recon': [4200, 4520, 4380, 4760, 5100, 5380, 5250, 5510, 5680, 5790, 5830],
+  'freq-antifraud': [1900, 2010, 1960, 2140, 2080, 2260, 2190, 2350, 2440, 2490, 2530]
+};
+function sparkline(vals, color, w = 96, h = 26) {
+  const min = Math.min(...vals), max = Math.max(...vals);
+  const span = max - min || 1;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 3 - (v - min) / span * (h - 7)).toFixed(1)}`).join(' ');
+  return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linejoin="round" opacity=".9"/></svg>`;
+}
+
+function monitorHTML() {
+  if (S.mockFail) return pageHeadSimple('系统监控', '服务状态与 Kafka 消费组') + errorState('GET /actuator/health → 503 Service Unavailable', '服务健康检查不可用，无法获取组件状态。');
+  const lag = S.parts.reduce((a, p) => a + (p.latest - p.committed), 0);
+  const svc = (name, sub, status, val, unit, note) => `<div class="card svc">
+    <div class="hd"><div><div class="nm">${name}</div><div class="sub">${sub}</div></div>
+      <span class="pill ${status === 'ok' ? 'green' : status === 'warn' ? 'amber' : 'red'}"><i></i>${status === 'ok' ? '正常' : status === 'warn' ? '积压' : '不可用'}</span></div>
+    <div class="val"><span class="b num">${val}</span><span class="u">${unit}</span></div>
+    <div class="ft"><span>${note}</span><span class="mono" style="font-size:10px">${S.monitorUpdated}</span></div>
+  </div>`;
+  return `
+  <div class="page-head">
+    <div><h1>系统监控</h1><p class="desc">后端与中间件健康状态、Kafka 三个消费组的实时 Lag · 最近刷新 ${S.monitorUpdated}</p></div>
+    <div class="tools">
+      <button class="btn" data-act="refresh-lag">${ico('refresh', 14)}刷新 Lag</button>
+      <span class="switch-row" data-act="toggle-monitor-auto"><span class="switch ${S.monitorAuto ? 'on' : ''}"></span>3 秒自动刷新</span>
+    </div>
+  </div>
+
+  ${S.paused ? `<div class="warn-banner">${ico('alert', 15)}
+    <span><b>消费者已全部暂停（故障演练）</b> · 暂停期间只有生产写入，Lag 会持续增长，可用于观察积压与恢复后的追平过程。</span>
+    <button class="x" data-act="resume-consumers">立即恢复</button></div>` : ''}
+
+  <div class="svc-grid">
+    ${svc('后端应用', 'super-bid-core', 'ok', '8', 'ms', 'HTTP 200 · /actuator/health')}
+    ${svc('MySQL', 'mysql:3306', 'ok', '3', 'ms', '连接池 6 / 20 · 主从正常')}
+    ${svc('Redis', 'redis:6379', 'ok', '1', 'ms', '预算扣减 · 命中率 99.2%')}
+    ${svc('Kafka', 'kafka:9092', S.paused ? 'warn' : (lag > 20000 ? 'warn' : 'ok'), fmtInt(lag), '条 Lag', S.paused ? '消费者暂停中' : '3 个消费组在线')}
+    ${svc('平均竞价耗时', 'bid p99', 'ok', '41', 'ms P99', '平均 8.6 ms · 阈值 3000 ms')}
+  </div>
+
+  <div class="card">
+    <div class="card-h">
+      <h3>Kafka 消费组<span class="sub">固定 3 组 · 手动刷新或 3 秒自动刷新</span></h3>
+      <div class="acts">
+        <button class="btn danger sm" data-act="pause-consumers" ${S.paused ? 'disabled' : ''}>${ico('pause', 13)}暂停全部消费者</button>
+        <button class="btn ${S.paused ? 'primary' : ''} sm" data-act="resume-consumers" ${S.paused ? '' : 'disabled'}>${ico('play', 13)}恢复全部消费者</button>      </div>
+    </div>
+    <div class="lag-cards">
+      ${['hourly-preagg', 'billing-recon', 'freq-antifraud'].map(g => {
+        const v = groupLag(g);
+        const status = S.paused ? '<span class="pill amber"><i></i>已暂停</span>' : `<span class="pill green"><i></i>运行中</span>`;
+        return `<div class="lag-card">
+          <div class="h"><span class="g">${g}</span>${status}</div>
+          <div class="n num">${fmtInt(v)}<small>条 Lag</small></div>
+          ${sparkline(SPARK[g].map(x => Math.round(x * (S.paused ? 1.6 + S.lagTick * 0.12 : 1))), S.paused ? '#d0a04c' : '#8fa3ea')}
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="tbl-wrap"><table class="tbl dense">
+      <thead><tr><th style="width:168px">消费组</th><th style="width:190px">Topic</th><th style="width:96px">Partition</th>
+        <th style="width:150px">已提交 Offset</th><th style="width:150px">最新 Offset</th><th style="width:120px">Lag</th>
+        <th style="width:128px">运行状态</th><th>说明</th></tr></thead>
+      <tbody>
+        ${S.parts.map(p => {
+          const lg = p.latest - p.committed;
+          const hot = lg > 3000;
+          return `<tr>
+            <td class="mono" style="color:var(--ink)">${p.g}</td>
+            <td class="mono">${p.topic}</td>
+            <td class="num">${p.p}</td>
+            <td class="num">${fmtInt(p.committed)}</td>
+            <td class="num">${fmtInt(p.latest)}</td>
+            <td><span class="num" style="color:${hot ? 'var(--amber)' : 'var(--ink)'};font-weight:500">${fmtInt(lg)}</span></td>
+            <td>${S.paused ? '<span class="pill amber"><i></i>已暂停</span>' : '<span class="pill green"><i></i>消费中</span>'}</td>
+            <td class="mut">${p.g === 'hourly-preagg' ? '小时预聚合，写入曝光与消耗' : p.g === 'billing-recon' ? '计费对账，落库计费流水' : '频次反作弊，滑动窗口计数'}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>
+    <div class="pager">
+      <span>总 Lag ${fmtInt(lag)} 条 · 3 个消费组 / ${S.parts.length} 个分区</span>
+      <span class="nt">${S.monitorAuto ? '自动刷新已开启（3s）' : '自动刷新已关闭'} · 页面不可见时暂停</span>
+    </div>
+  </div>`;
+}
+/* ================= 图表 ================= */
+const AX = { axisLine: { lineStyle: { color: '#eceef2' } }, axisTick: { show: false }, axisLabel: { fontSize: 10, color: '#98a0ad' } };
+const TIP = {
+  backgroundColor: '#fff', borderColor: '#e6e8ee', borderWidth: 1, padding: [7, 10],
+  textStyle: { color: '#141922', fontSize: 11.5 }, extraCssText: 'box-shadow:0 8px 24px rgba(16,22,34,.10);border-radius:7px'
+};
+function makeChart(id, opt) {
+  const el = document.getElementById(id);
+  if (!el || !window.echarts) return;
+  const c = window.echarts.init(el);
+  c.setOption(opt);
+  CHARTS.push(c);
+}
+function mountCharts() {
+  if (!window.echarts) return;
+  if (S.route === 'dashboard' && !S.mockFail && !S.mockEmpty) {
+    const d = dashData();
+    const iv = S.range === '24h' ? 3 : S.range === '7d' ? 0 : 1;
+    makeChart('chart-trend', {
+      grid: { left: 0, right: 14, top: 30, bottom: 0, containLabel: true },
+      legend: { right: 4, top: 0, itemWidth: 12, itemHeight: 2, icon: 'roundRect', textStyle: { fontSize: 10.5, color: '#868f9d' }, itemGap: 16 },
+      tooltip: { trigger: 'axis', ...TIP, axisPointer: { type: 'line', lineStyle: { color: '#d9dee8' } } },
+      xAxis: { type: 'category', data: d.labels, boundaryGap: false, ...AX, axisLabel: { ...AX.axisLabel, interval: iv } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f2f4f7', type: 'dashed' } }, axisLabel: { ...AX.axisLabel, formatter: v => v >= 10000 ? (v / 10000).toFixed(0) + '万' : v } },
+      series: [
+        { name: '竞价请求', type: 'line', smooth: true, symbol: 'none', data: d.seriesReq.map(v => Math.round(v)), lineStyle: { width: 2, color: '#3e63dd' }, areaStyle: { color: 'rgba(62,99,221,.07)' } },
+        { name: '曝光', type: 'line', smooth: true, symbol: 'none', data: d.seriesExp.map(v => Math.round(v)), lineStyle: { width: 2, color: '#9fb0ea' } }
+      ]
+    });
+    makeChart('chart-donut', {
+      tooltip: { trigger: 'item', ...TIP, formatter: p => `${p.name} ${p.value}%（${fmtInt(Math.round(d.totalReq * p.value / 100))} 次）` },
+      title: { text: '2.14%', subtext: '兜底率', left: 'center', top: '35%', textAlign: 'center', textStyle: { fontSize: 17, fontWeight: 600, color: '#141922' }, subtextStyle: { fontSize: 10, color: '#868f9d' } },
+      series: [{
+        type: 'pie', radius: ['60%', '82%'], center: ['50%', '50%'], avoidLabelOverlap: true,
+        itemStyle: { borderColor: '#fff', borderWidth: 2 }, label: { show: false }, emphasis: { scale: false },
+        data: [
+          { value: 97.86, name: '正常返回', itemStyle: { color: '#3e63dd' } },
+          { value: 2.14, name: '兜底广告', itemStyle: { color: '#dde2ea' } }
+        ]
+      }]
+    });
+    makeChart('chart-spend', {
+      grid: { left: 0, right: 10, top: 14, bottom: 0, containLabel: true },
+      tooltip: { trigger: 'axis', ...TIP, formatter: p => `${p[0].axisValue}<br/>消耗 ¥${fmtInt(p[0].value)}`, axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(62,99,221,.05)' } } },
+      xAxis: { type: 'category', data: d.labels, ...AX, axisLabel: { ...AX.axisLabel, interval: iv } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f2f4f7', type: 'dashed' } }, axisLabel: { ...AX.axisLabel, formatter: v => '¥' + (v >= 10000 ? (v / 10000).toFixed(0) + '万' : v) } },
+      series: [{ type: 'bar', data: d.seriesSpend.map(v => Math.round(v)), barWidth: '46%',
+        itemStyle: { borderRadius: [3, 3, 0, 0], color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{ offset: 0, color: '#4b6ee4' }, { offset: 1, color: '#a8bcf2' }]) }
+      }]
+    });
+    const top = [...S.ads].sort((a, b) => b.spend - a.spend).slice(0, 10);
+    makeChart('chart-top', {
+      grid: { left: 0, right: 54, top: 4, bottom: 0, containLabel: true },
+      tooltip: { trigger: 'item', ...TIP, formatter: p => `${p.name}<br/>消耗 ¥${fmtInt(p.value)}` },
+      xAxis: { type: 'value', splitLine: { lineStyle: { color: '#f2f4f7', type: 'dashed' } }, axisLabel: { show: false } },
+      yAxis: { type: 'category', inverse: true, data: top.map(a => a.title), axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { fontSize: 10, color: '#4a5461', width: 104, overflow: 'truncate' } },
+      series: [{ type: 'bar', data: top.map(a => Math.round(a.spend * (RANGE_META[S.range] ? RANGE_META[S.range].mul : 1))), barWidth: 7,
+        itemStyle: { borderRadius: [0, 3, 3, 0], color: p => p.dataIndex === 0 ? '#3e63dd' : '#8ba0ea' },
+        label: { show: true, position: 'right', fontSize: 9.5, color: '#868f9d', formatter: p => '¥' + (p.value >= 10000 ? (p.value / 10000).toFixed(1) + '万' : p.value) }
+      }]
+    });
+    const mins = ['11:05', '11:10', '11:15', '11:20', '11:25', '11:30', '11:35', '11:40', '11:45', '11:50', '11:55', '12:00'];
+    makeChart('chart-lag', {
+      grid: { left: 0, right: 10, top: 30, bottom: 0, containLabel: true },
+      legend: { right: 0, top: 0, itemWidth: 10, itemHeight: 2, icon: 'roundRect', textStyle: { fontSize: 10, color: '#868f9d' }, itemGap: 10 },
+      tooltip: { trigger: 'axis', ...TIP },
+      xAxis: { type: 'category', data: mins, boundaryGap: false, ...AX, axisLabel: { ...AX.axisLabel, interval: 3 } },
+      yAxis: { type: 'value', splitLine: { lineStyle: { color: '#f2f4f7', type: 'dashed' } }, axisLabel: { ...AX.axisLabel, formatter: v => v >= 1000 ? (v / 1000).toFixed(1) + 'k' : v } },
+      series: [
+        { name: 'hourly-preagg', type: 'line', smooth: true, symbol: 'none', data: [3120, 3340, 3410, 3560, 3480, 3620, 3710, 3680, 3820, 3960, 4040, 4120], lineStyle: { width: 1.6, color: '#3e63dd' } },
+        { name: 'billing-recon', type: 'line', smooth: true, symbol: 'none', data: [4380, 4720, 4980, 5120, 5040, 5260, 5380, 5310, 5520, 5680, 5790, 5830], lineStyle: { width: 1.6, color: '#9fb0ea' } },
+        { name: 'freq-antifraud', type: 'line', smooth: true, symbol: 'none', data: [1960, 2080, 2140, 2200, 2130, 2280, 2320, 2260, 2380, 2440, 2490, 2530], lineStyle: { width: 1.6, color: '#cfd6e6' } }
+      ]
+    });
+  }
+}
+
+/* ================= 弹窗 / 抽屉 / Toast ================= */
+function renderModal() {
+  const mr = document.getElementById('modalRoot');
+  if (!S.modal) { mr.innerHTML = ''; return; }
+  const m = S.modal;
+  const tone = m.tone === 'danger' ? 'red' : m.tone === 'amber' ? 'amber' : '';
+  mr.innerHTML = `<div class="overlay" data-act="modal-backdrop">
+    <div class="modal">
+      <div class="modal-h"><div class="modal-ic ${tone}">${ico(m.icon || 'info', 16)}</div><h3>${m.title}</h3></div>
+      <div class="modal-b">${m.body || ''}</div>
+      <div class="modal-f">
+        <button class="btn" data-act="modal-close">取消</button>
+        ${m.onOk ? `<button class="btn ${m.tone === 'danger' ? 'danger solid' : 'primary'}" data-act="modal-confirm">${m.confirmText || '确认'}</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+function openModal(cfg) { S.modal = cfg; renderModal(); }
+function closeModal() { S.modal = null; renderModal(); }
+
+function renderToasts() {
+  document.getElementById('toastRoot').innerHTML = S.toasts.map(t => `<div class="toast ${t.type || ''}">
+    <span class="bar"></span>
+    <div><div class="tt">${esc(t.msg)}</div>${t.desc ? `<div class="ds">${esc(t.desc)}</div>` : ''}</div>
+  </div>`).join('');
+}
+function toast(msg, type, desc) {
+  const id = ++TOAST_ID;
+  S.toasts.push({ id, msg, type, desc });
+  renderToasts();
+  setTimeout(() => { S.toasts = S.toasts.filter(t => t.id !== id); renderToasts(); }, 3400);
+}
+
+function renderDrawer() {
+  const dr = document.getElementById('drawerRoot');
+  if (!S.drawer) { dr.innerHTML = ''; return; }
+  dr.innerHTML = `<div class="drawer-ov" data-act="drawer-close"></div>
+    <aside class="drawer">
+      <div class="drawer-h"><div><h3>${S.drawer.title}</h3><div class="sub">${esc(S.drawer.sub || '')}</div></div>
+        <button class="iconbtn" data-act="drawer-close">${ico('x', 16)}</button></div>
+      <div class="drawer-b">${S.drawer.html}</div>
+    </aside>`;
+}
+function closeDrawer() { S.drawer = null; renderDrawer(); }
+
+/* ================= 导航 ================= */
+function go(route) {
+  if (S.route === 'ad-form' && S.form && S.form.dirty && route !== 'ad-form') {
+    openModal({
+      icon: 'alert', tone: 'amber', title: '离开当前页面？',
+      body: '<p>当前广告尚未保存，离开后已填写的内容将会丢失。</p>',
+      confirmText: '离开页面',
+      onOk: () => { S.form = null; doGo(route); }
+    });
+    return;
+  }
+  doGo(route);
+}
+function doGo(route) {
+  S.route = route; S.loading = true; S.envOpen = false; S.userOpen = false;
+  render();
+  setTimeout(() => { if (S.route !== route) return; S.loading = false; render(); }, 320);
+}
+function openCreate() {
+  if (S.route === 'ad-form' && S.form && S.form.dirty) {
+    openModal({ icon: 'alert', tone: 'amber', title: '新建另一条广告？', body: '<p>当前广告尚未保存，继续新建会丢失已填写的内容。</p>', confirmText: '继续新建',
+      onOk: () => { S.form = defaultForm(); doGo('ad-form'); } });
+    return;
+  }
+  S.form = defaultForm(); doGo('ad-form');
+}
+
+/* ================= 交互动作 ================= */
+function setPath(path, val) {
+  const keys = path.split('.');
+  let obj = S;
+  for (let i = 0; i < keys.length - 1; i++) {
+    obj = obj[keys[i]];
+    if (obj == null) return;
+  }
+  obj[keys[keys.length - 1]] = val;
+}
+document.addEventListener('input', e => {
+  const el = e.target.closest('[data-model]');
+  if (!el) return;
+  setPath(el.dataset.model, el.value);
+  if (el.dataset.model.indexOf('form.') === 0 && S.form) S.form.dirty = true;
+  if (el.dataset.model === 'advFilter') render();
+});
+document.addEventListener('change', e => {
+  const el = e.target.closest('[data-model]');
+  if (!el) return;
+  setPath(el.dataset.model, el.value);
+  if (el.dataset.model.indexOf('form.') === 0 && S.form) S.form.dirty = true;
+});
+
+document.addEventListener('submit', e => {
+  if (e.target.matches('form[data-act="login-form"]')) { e.preventDefault(); doLogin(); }
+});
+
+function doLogin() {
+  if (S.loginLoading) return;
+  if (!S.loginUser.trim() || !S.loginPass.trim()) {
+    S.loginErr = '请输入用户名和密码'; render(); return;
+  }
+  if (S.loginUser.trim() !== 'admin' || S.loginPass.trim() !== 'rtb-demo-2026') {
+    S.loginErr = '用户名或密码不正确，请使用演示账号'; render(); return;
+  }
+  S.loginErr = ''; S.loginLoading = true; render();
+  setTimeout(() => {
+    S.loginLoading = false; S.authed = true; S.route = 'dashboard'; S.loading = true;
+    render();
+    setTimeout(() => { S.loading = false; render(); }, 320);
+    if (S.mockFail) toast('后端服务不可用', 'warn', '已使用 Mock 会话进入演示环境');
+  }, 480);
+}
+
+function confirmDelete(id) {
+  const ad = S.ads.find(a => a.id === id); if (!ad) return;
+  openModal({
+    icon: 'trash', tone: 'danger', title: '删除这条广告？',
+    body: `<p>删除后不可恢复，关联的预算、定向与投放配置将一并清除。</p>
+      <div class="kv"><div><span class="k">广告 ID</span><span class="v">${ad.id}</span></div>
+      <div><span class="k">广告标题</span><span class="v" style="font-family:inherit;font-size:12.5px">${esc(ad.title)}</span></div>
+      <div><span class="k">广告主</span><span class="v">${ad.adv}</span></div></div>`,
+    confirmText: '确认删除',
+    onOk: () => {
+      S.ads = S.ads.filter(a => a.id !== id);
+      toast('广告已删除', 'success', `${id} 已从广告库移除`);
+      render();
+    }
+  });
+}
+function toggleAdStatus(id) {
+  const ad = S.ads.find(a => a.id === id); if (!ad) return;
+  if (ad.status === 'exhausted') {
+    openBudgetModal(id);
+    return;
+  }
+  const down = ad.status === 'active';
+  openModal({
+    icon: down ? 'pause' : 'play', tone: down ? 'danger' : '', title: down ? '下架这条广告？' : '重新上架这条广告？',
+    body: down
+      ? `<p>下架后该广告会立即停止参与实时竞价，剩余预算与定向配置保留。</p>
+         <div class="kv"><div><span class="k">广告 ID</span><span class="v">${ad.id}</span></div>
+         <div><span class="k">当前余额</span><span class="v">¥${money(ad.balance)}</span></div></div>`
+      : `<p>上架后该广告将在下一次竞价请求中参与候选检索。</p>
+         <div class="kv"><div><span class="k">广告 ID</span><span class="v">${ad.id}</span></div>
+         <div><span class="k">当前余额</span><span class="v">¥${money(ad.balance)}</span></div></div>`,
+    confirmText: down ? '确认下架' : '确认上架',
+    onOk: () => {
+      ad.status = down ? 'paused' : 'active';
+      ad.updated = ts();
+      toast(down ? '广告已下架' : '广告已上架', 'success', `${ad.id} · ${ad.title}`);
+      render();
+    }
+  });
+}
+function openBudgetModal(id) {
+  const ad = S.ads.find(a => a.id === id); if (!ad) return;
+  openModal({
+    icon: 'refresh', tone: 'amber', title: '重置当日预算？',
+    body: `<p>重置后余额恢复为日预算，广告状态回到「在投」，可继续参与竞价。</p>
+      <div class="kv">
+        <div><span class="k">广告 ID</span><span class="v">${ad.id}</span></div>
+        <div><span class="k">日预算</span><span class="v">¥${money(ad.budget)}</span></div>
+        <div><span class="k">当前余额</span><span class="v">¥${money(ad.balance)}</span></div>
+        <div><span class="k">预算日期</span><span class="v">2026-11-26</span></div>
+      </div>
+      <div class="warn-line">${ico('alert', 13)}<span>该操作只影响今日预算计数，不会修改历史消耗与计费流水。</span></div>`,
+    confirmText: '确认重置',
+    onOk: () => {
+      ad.balance = ad.budget; ad.status = 'active'; ad.updated = ts();
+      toast('预算已重置', 'success', `${ad.id} 余额恢复至 ¥${money(ad.budget)}`);
+      render();
+    }
+  });
+}
+
+function validateForm() {
+  const F = S.form, err = {};
+  if (!String(F.adv).trim()) err.adv = '请输入广告主 ID';
+  else if (!/^\d+$/.test(String(F.adv).trim())) err.adv = '广告主 ID 需为正整数';
+  if (!String(F.title).trim()) err.title = '请输入广告标题';
+  else if (String(F.title).trim().length > 128) err.title = '标题最多 128 字符';
+  if (!String(F.url).trim()) err.url = '请输入素材 URL';
+  else if (String(F.url).trim().length > 255) err.url = 'URL 最多 255 字符';
+  if (!String(F.bid).trim()) err.bid = '请输入单次出价';
+  else if (!(parseFloat(F.bid) > 0)) err.bid = '出价需大于 0';
+  else if (!/^\d+(\.\d{1,4})?$/.test(String(F.bid).trim())) err.bid = '出价最多 4 位小数';
+  if (!String(F.budget).trim()) err.budget = '请输入日预算';
+  else if (!(parseFloat(F.budget) >= 1)) err.budget = '日预算不小于 1 元';
+  else if (!/^\d+(\.\d{1,2})?$/.test(String(F.budget).trim())) err.budget = '日预算最多 2 位小数';
+  const seen = {};
+  let tErr = null;
+  F.targets.forEach((t, i) => {
+    const v = String(t.val).trim();
+    if (!v) { err['t' + i] = '请填写定向取值'; return; }
+    const key = t.dim + '|' + v.toLowerCase();
+    if (seen[key]) { err['t' + i] = '该维度与取值已存在'; return; }
+    seen[key] = true;
+  });
+  if (!F.targets.length) tErr = '新建广告至少配置一条定向条件';
+  F.targets.forEach((t, i) => { if (err['t' + i]) tErr = '定向条件填写不完整或存在重复'; });
+  if (tErr) err.targets = tErr;
+  return err;
+}
+
+function saveAd() {
+  const F = S.form;
+  if (!F || F.saving) return;
+  const errs = validateForm();
+  F.errors = errs;
+  if (Object.keys(errs).length) { render(); toast('保存失败：请检查表单', 'err', '标红字段需要修正'); return; }
+  F.saving = true; render();
+  setTimeout(() => {
+    const bid = parseFloat(F.bid), budget = parseFloat(F.budget);
+    if (F.mode === 'edit') {
+      const ad = S.ads.find(a => a.id === F.id);
+      if (ad) {
+        ad.title = F.title.trim(); ad.url = F.url.trim(); ad.cat = F.cat;
+        ad.bid = bid; ad.budget = budget; ad.status = F.status;
+        ad.targets = F.targets.map(t => ({ dim: t.dim, val: t.val.trim() }));
+        ad.updated = ts();
+      }
+      S.detailId = F.id; S.form = null; S.loading = false;
+      toast('广告已保存', 'success', `${F.id} 已更新，正在打开详情页`);
+      doGo('ad-detail');
+    } else {
+      const n = Math.max(...S.ads.map(a => parseInt(a.id.slice(1), 10)), 1000) + 1;
+      const id = 'A' + n;
+      S.ads.unshift({
+        id, title: F.title.trim(), adv: String(F.adv).trim(), cat: F.cat, bid, budget,
+        balance: budget, status: F.status, updated: ts(), created: ts(), spend: 0, slot: 'slot-01', url: F.url.trim(),
+        targets: F.targets.map(t => ({ dim: t.dim, val: t.val.trim() }))
+      });
+      S.detailId = id; S.form = null;
+      toast('广告创建成功', 'success', `${id} 已创建，正在打开详情页`);
+      doGo('ad-detail');
+    }
+  }, 700);
+}
+
+function runBid() {
+  if (S.bid.running) return;
+  if (!String(S.bid.form.slot).trim()) { toast('竞价失败：slotCode 不能为空', 'err', '请填写广告位编码，如 slot-01'); return; }
+  S.bid.running = true; render();
+  setTimeout(() => {
+    S.bid.running = false;
+    if (S.mockFail) {
+      S.bid.result = null;
+      toast('竞价请求失败', 'err', 'POST /bid → 502 Bad Gateway，上游服务不可用（耗时 2980ms）');
+      render(); return;
+    }
+    const p = LAB_PRESETS[S.bid.preset];
+    S.bid.result = { ...p.result, wallMs: S.bid.preset === 'fallback' ? 9 : S.bid.preset === 'shift' ? 11 : 12 };
+    render();
+    toast('竞价完成', 'success', `${S.bid.result.reqId.slice(0, 18)}… · wallMs ${S.bid.result.wallMs}`);
+  }, 520);
+}
+
+function openBidDrawer(req) {
+  const b = BID_LOG.find(x => x.req === req) || BID_LOG[0];
+  const ad = S.ads.find(a => a.id === b.ad);
+  const params = {
+    slotCode: 'slot-01', region: b.region, age: 28, gender: 1,
+    interests: ['数码', '旅行'], categoryCode: ad ? ad.cat : 'brand'
+  };
+  S.drawer = {
+    title: '竞价请求详情', sub: b.req,
+    html: `
+      <div class="drawer-sec">
+        <h4>请求概览</h4>
+        <div class="kv-grid">
+          <div class="kv-cell"><div class="k">请求 ID</div><div class="v mono">${b.req}</div></div>
+          <div class="kv-cell"><div class="k">发生时间</div><div class="v">${b.time}</div></div>
+          <div class="kv-cell"><div class="k">广告 ID</div><div class="v mono">${b.ad}</div></div>
+          <div class="kv-cell"><div class="k">广告主 ID</div><div class="v mono">${ad ? ad.adv : '平台'}</div></div>
+          <div class="kv-cell"><div class="k">地域</div><div class="v mono">${b.region}</div></div>
+          <div class="kv-cell"><div class="k">广告位</div><div class="v mono">slot-01</div></div>
+          <div class="kv-cell"><div class="k">候选数量</div><div class="v">${b.cand}</div></div>
+          <div class="kv-cell"><div class="k">是否兜底</div><div class="v">${b.fb ? '是（兜底不计费）' : '否（二价计费）'}</div></div>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <h4>成交价</h4>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <span style="font-size:24px;font-weight:600;letter-spacing:-.6px">${b.price ? '¥ ' + money(b.price, 4) : '¥ 0.0000'}</span>
+          <span class="hint" style="margin-bottom:4px">${b.fb ? '兜底广告不参与计费' : '二价：次高价 + 0.01'}</span>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <h4>耗时拆分</h4>
+        <div class="kv-grid">
+          <div class="kv-cell"><div class="k">候选检索</div><div class="v">${b.matchMs} ms</div></div>
+          <div class="kv-cell"><div class="k">计费 / 扣减</div><div class="v">${b.billMs} ms</div></div>
+          <div class="kv-cell"><div class="k">总耗时</div><div class="v">${b.totalMs} ms</div></div>
+          <div class="kv-cell"><div class="k">Kafka 事件</div><div class="v mono">rtb-bid-event</div></div>
+        </div>
+      </div>
+      <div class="drawer-sec">
+        <h4>完整请求参数</h4>
+        <div class="codebox">${esc(JSON.stringify(params, null, 2))}</div>
+      </div>
+      <div class="drawer-sec" style="margin-bottom:0">
+        <h4>原始响应</h4>
+        <div class="codebox">${esc(JSON.stringify({ code: 0, msg: 'ok', data: { hasAd: true, adId: b.ad, price: b.price ? String(b.price) : '0', fallback: b.fb }, wallMs: b.totalMs }, null, 2))}</div>
+      </div>`
+  };
+  renderDrawer();
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  const popHost = e.target.closest('.pop-wrap');
+  if (!el) {
+    if (S.envOpen || S.userOpen) { S.envOpen = false; S.userOpen = false; render(); }
+    return;
+  }
+  const act = el.dataset.act;
+  switch (act) {
+    case 'modal-backdrop': if (e.target.classList.contains('overlay')) closeModal(); break;
+    case 'toggle-sidebar': S.collapsed = !S.collapsed; render(); break;
+    case 'env-menu': S.envOpen = !S.envOpen; S.userOpen = false; render(); break;
+    case 'user-menu': S.userOpen = !S.userOpen; S.envOpen = false; render(); break;
+    case 'toggle-fail':
+      S.mockFail = !S.mockFail;
+      if (S.mockFail) { S.envOpen = true; toast('已开启接口异常模拟', 'warn', '各页面将展示请求失败状态'); }
+      render(); break;
+    case 'toggle-empty':
+      S.mockEmpty = !S.mockEmpty;
+      if (!S.mockEmpty) toast('已恢复正常数据', 'success');
+      render(); break;
+    case 'reset-demo':
+      S.mockFail = false; S.mockEmpty = false; S.paused = false; S.monitorAuto = false;
+      S.ads = ADS.map(a => ({ ...a, targets: a.targets.map(t => ({ ...t })) }));
+      S.parts = KAFKA_PARTS.map(p => ({ ...p })); S.lagTick = 0;
+      S.bid = { preset: 'normal', form: { ...LAB_PRESETS.normal.form }, result: null, running: false };
+      toast('演示数据已重置', 'success'); render(); break;
+    case 'login': doLogin(); break;
+    case 'login-fail-toggle':
+      S.mockFail = !S.mockFail;
+      toast(S.mockFail ? '已模拟后端不可用' : '后端连接已恢复', S.mockFail ? 'warn' : 'success');
+      render(); break;
+    case 'quick': S.authed = true; doGo(el.dataset.to); break;
+    case 'logout':
+      S.userOpen = false; S.authed = false; S.route = 'dashboard'; render(); break;
+    case 'nav': {
+      const to = el.dataset.to;
+      if (to === 'ad-form') { openCreate(); break; }
+      if (S.form && S.form.dirty && S.route === 'ad-form') { go(to); break; }
+      S.form = null; go(to); break;
+    }
+    case 'range': S.range = el.dataset.v; S.updatedAt = clock(); render(); break;
+    case 'custom-range':
+      openModal({
+        icon: 'clock', title: '自定义时间范围',
+        body: `<div style="display:flex;gap:10px">
+          <label class="field" style="flex:1"><span class="lbl">开始时间</span><input class="inp" data-modal="start" value="2026-11-26 00:00"></label>
+          <label class="field" style="flex:1"><span class="lbl">结束时间</span><input class="inp" data-modal="end" value="2026-11-26 11:24"></label></div>
+          <div class="hint" style="margin-top:8px">时区 Asia/Shanghai · 最大跨度 7 天</div>`,
+        confirmText: '应用',
+        onOk: () => {
+          const st = document.querySelector('[data-modal="start"]'), en = document.querySelector('[data-modal="end"]');
+          if (!st.value || !en.value) { toast('时间不能为空', 'err'); return; }
+          S.range = 'custom'; S.updatedAt = clock(); render();
+          toast('已应用自定义时间范围', 'success', `${st.value} ~ ${en.value}`);
+        }
+      });
+      break;
+    case 'adv-filter': render(); break;
+    case 'refresh':
+      if (S.mockFail) { toast('重新加载失败', 'err', '上游服务仍不可用，请检查 super-bid-core'); break; }
+      S.updatedAt = clock(); render(); toast('数据已刷新', 'success', `更新于 ${S.updatedAt}`); break;
+    case 'toggle-auto':
+      S.autoRefresh = !S.autoRefresh;
+      toast(S.autoRefresh ? '自动刷新已开启' : '自动刷新已关闭', 'success', S.autoRefresh ? '每 5 秒更新卡片与图表，页面不可见时暂停' : '');
+      render(); break;
+    case 'search-ads': S.adPage = 1; render(); break;
+    case 'reset-ads': S.adFilters = { adv: '', title: '', status: 'all' }; S.adPage = 1; render(); break;
+    case 'ad-page': S.adPage = +el.dataset.v; render(); break;
+    case 'row-detail': S.detailId = el.dataset.id; go('ad-detail'); break;
+    case 'row-edit': {
+      const ad = S.ads.find(a => a.id === el.dataset.id);
+      if (!ad) break;
+      if (S.route === 'ad-form' && S.form && S.form.dirty) {
+        openModal({ icon: 'alert', tone: 'amber', title: '放弃当前修改？', body: '<p>当前广告尚未保存，切换编辑对象会丢失已填写的内容。</p>', confirmText: '继续编辑',
+          onOk: () => { S.form = formFromAd(ad); doGo('ad-form'); } });
+        break;
+      }
+      S.form = formFromAd(ad); doGo('ad-form'); break;
+    }
+    case 'detail-edit': {
+      const ad = S.ads.find(a => a.id === el.dataset.id);
+      if (ad) { S.form = formFromAd(ad); doGo('ad-form'); }
+      break;
+    }
+    case 'row-toggle': toggleAdStatus(el.dataset.id); break;
+    case 'row-delete': confirmDelete(el.dataset.id); break;
+    case 'row-reset': openBudgetModal(el.dataset.id); break;
+    case 'form-status': if (S.form) { S.form.status = el.dataset.v; S.form.dirty = true; render(); } break;
+    case 'add-target':
+      if (!S.form) break;
+      S.form.targets.push({ dim: '2', val: '' });
+      S.form.dirty = true; render(); break;
+    case 'del-target':
+      if (!S.form || S.form.targets.length <= 1) break;
+      S.form.targets.splice(+el.dataset.v, 1);
+      S.form.dirty = true; render(); break;
+    case 'save-ad': saveAd(); break;
+    case 'cancel-form':
+      if (S.form && S.form.dirty) {
+        openModal({ icon: 'alert', tone: 'amber', title: '放弃未保存的修改？', body: '<p>返回列表后，本次编辑内容不会保留。</p>', confirmText: '放弃并返回',
+          onOk: () => { S.form = null; doGo('ads'); } });
+      } else { S.form = null; doGo('ads'); }
+      break;
+    case 'preset': {
+      const k = el.dataset.v;
+      S.bid.preset = k; S.bid.form = { ...LAB_PRESETS[k].form, bucket: LAB_PRESETS[k].form.bucket || '' };
+      S.bid.running = true; render();
+      setTimeout(() => {
+        S.bid.running = false; S.bid.result = { ...LAB_PRESETS[k].result }; render();
+        toast('已载入示例并完成竞价', 'success', LAB_PRESETS[k].label);
+      }, 480);
+      break;
+    }
+    case 'run-bid': runBid(); break;
+    case 'copy':
+      try {
+        if (navigator.clipboard) navigator.clipboard.writeText(el.dataset.v);
+        toast('已复制请求 ID', 'success', el.dataset.v);
+      } catch (err) { toast('复制失败，请手动选择文本', 'err'); }
+      break;
+    case 'search-bids': S.bidPage = 1; render(); break;
+    case 'reset-bids': S.bidFilters = { req: '', ad: '', adv: '', slot: 'all', fb: 'all' }; S.bidPage = 1; render(); break;
+    case 'bid-page': S.bidPage = +el.dataset.v; render(); break;
+    case 'open-bid': openBidDrawer(el.dataset.req); break;
+    case 'drawer-close': closeDrawer(); break;
+    case 'search-bill': S.billPage = 1; render(); break;
+    case 'reset-bill': S.billFilters = { evt: '', ad: '', adv: '' }; S.billPage = 1; render(); break;
+    case 'bill-page': S.billPage = +el.dataset.v; render(); break;
+    case 'pause-consumers':
+      openModal({
+        icon: 'pause', tone: 'danger', title: '暂停全部消费者？',
+        body: `<p>该操作仅用于故障演练：三个消费组会同时停止消费，但生产端仍持续写入。</p>
+          <div class="warn-line">${ico('alert', 13)}<span>暂停期间 Lag 会持续增长；恢复后需要一段时间追平，请勿在生产环境操作。</span></div>
+          <div class="kv"><div><span class="k">影响范围</span><span class="v" style="font-family:inherit;font-size:12px">hourly-preagg · billing-recon · freq-antifraud</span></div>
+          <div><span class="k">当前总 Lag</span><span class="v">${fmtInt(S.parts.reduce((a, p) => a + (p.latest - p.committed), 0))} 条</span></div></div>`,
+        confirmText: '确认暂停',
+        onOk: () => {
+          S.paused = true; S.lagTick = 0; S.monitorUpdated = clock();
+          toast('全部消费者已暂停', 'warn', 'Lag 将开始持续增长，可观察积压过程');
+          render();
+        }
+      });
+      break;
+    case 'resume-consumers':
+      S.paused = false;
+      S.parts = S.parts.map(p => ({ ...p, committed: p.latest - Math.floor(120 + Math.random() * 260) }));
+      S.lagTick = 0; S.monitorUpdated = clock();
+      toast('消费者已恢复', 'success', 'Lag 开始回落，预计 30 秒内追平');
+      render(); break;
+    case 'refresh-lag':
+      S.monitorUpdated = clock();
+      if (S.mockFail) toast('Lag 刷新失败', 'warn', 'GET /admin/kafka/lag 请求超时');
+      render(); break;
+    case 'toggle-monitor-auto':
+      S.monitorAuto = !S.monitorAuto;
+      toast(S.monitorAuto ? '3 秒自动刷新已开启' : '自动刷新已关闭', 'success');
+      render(); break;
+    case 'modal-close': closeModal(); break;
+    case 'modal-confirm': {
+      const cb = S.modal && S.modal.onOk;
+      S.modal = null; renderModal();
+      if (cb) cb();
+      break;
+    }
+    default: break;
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (S.modal) closeModal(); if (S.drawer) closeDrawer(); }
+});
+
+/* ================= 定时任务 ================= */
+let ticks = 0;
+setInterval(() => {
+  if (document.hidden || !S.authed) return;
+  ticks++;
+  if (S.route === 'dashboard' && S.autoRefresh && ticks % 5 === 0) {
+    S.updatedAt = clock();
+    S.parts = S.parts.map(p => ({ ...p, latest: p.latest + Math.floor(60 + Math.random() * 220) }));
+    render();
+  }
+  if (S.route === 'monitor') {
+    if (S.paused) {
+      S.parts = S.parts.map(p => ({ ...p, latest: p.latest + Math.floor(24 + Math.random() * 96) }));
+      S.lagTick++; S.monitorUpdated = clock();
+      render();
+    } else if (S.monitorAuto) {
+      S.monitorUpdated = clock();
+      render();
+    }
+  }
+}, 1000);
+
+window.addEventListener('resize', () => { CHARTS.forEach(c => { try { c.resize(); } catch (e) {} }); });
+
+/* ================= 启动 ================= */
+(function init() {
+  const mainEl = document.querySelector('.main');
+  if (mainEl) S._scroll = mainEl.scrollTop;
+  render();
+})();
+</script>
+</body>
+</html>
